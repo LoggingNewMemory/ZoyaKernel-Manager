@@ -250,18 +250,18 @@ Java_kana_wesley_yamada_zoyakernel_manager_ZoyaKernelIoctl_nativeWriteFeature(
 JNIEXPORT jboolean JNICALL
 Java_kana_wesley_yamada_zoyakernel_manager_ZoyaKernelIoctl_nativeWriteStorage(
     JNIEnv *env, jobject thiz,
-    jstring anya, jstring touch_boost, jstring inaho, jstring tenebrion,
-    jstring airani, jstring sandevistan, jstring moona, jstring sparxie, jstring swappiness,
+    jstring zoya_thermal, jstring touch_boost, jstring inaho, jstring tenebrion,
+    jstring zoya_cpuset, jstring zoya_boot, jstring zoya_zram, jstring zoya_swappiness, jstring swappiness,
     jstring gov_enforcer, jstring governor) {
 
-    const char *c_anya = anya ? (*env)->GetStringUTFChars(env, anya, NULL) : "1";
+    const char *c_zoya_thermal = zoya_thermal ? (*env)->GetStringUTFChars(env, zoya_thermal, NULL) : "1";
     const char *c_touch = touch_boost ? (*env)->GetStringUTFChars(env, touch_boost, NULL) : "1";
     const char *c_inaho = inaho ? (*env)->GetStringUTFChars(env, inaho, NULL) : "1";
     const char *c_tenebrion = tenebrion ? (*env)->GetStringUTFChars(env, tenebrion, NULL) : "1";
-    const char *c_airani = airani ? (*env)->GetStringUTFChars(env, airani, NULL) : "1";
-    const char *c_sandevistan = sandevistan ? (*env)->GetStringUTFChars(env, sandevistan, NULL) : "1";
-    const char *c_moona = moona ? (*env)->GetStringUTFChars(env, moona, NULL) : "1";
-    const char *c_sparxie = sparxie ? (*env)->GetStringUTFChars(env, sparxie, NULL) : "1";
+    const char *c_zoya_cpuset = zoya_cpuset ? (*env)->GetStringUTFChars(env, zoya_cpuset, NULL) : "1";
+    const char *c_zoya_boot = zoya_boot ? (*env)->GetStringUTFChars(env, zoya_boot, NULL) : "1";
+    const char *c_zoya_zram = zoya_zram ? (*env)->GetStringUTFChars(env, zoya_zram, NULL) : "1";
+    const char *c_zoya_swappiness = zoya_swappiness ? (*env)->GetStringUTFChars(env, zoya_swappiness, NULL) : "1";
     const char *c_swappiness = swappiness ? (*env)->GetStringUTFChars(env, swappiness, NULL) : "30";
     const char *c_gov_enforcer = gov_enforcer ? (*env)->GetStringUTFChars(env, gov_enforcer, NULL) : "1";
     const char *c_governor = governor ? (*env)->GetStringUTFChars(env, governor, NULL) : "schedutil";
@@ -270,8 +270,8 @@ Java_kana_wesley_yamada_zoyakernel_manager_ZoyaKernelIoctl_nativeWriteStorage(
     mkdir("/data/ZoyaKernel", 0755);
     chmod("/data/ZoyaKernel", 0755);
 
-    const char *files[] = {"anya_thermal", "touch_boost", "inaho", "tenebrion", "airani", "sandevistan", "moona_zram", "sparxie", "swappiness", "gov_enforcer", "governor"};
-    const char *vals[]  = {c_anya, c_touch, c_inaho, c_tenebrion, c_airani, c_sandevistan, c_moona, c_sparxie, c_swappiness, c_gov_enforcer, c_governor};
+    const char *files[] = {"zoya_thermal", "touch_boost", "inaho", "tenebrion", "zoya_cpuset", "zoya_boot", "zoya_zram", "zoya_swappiness", "swappiness", "gov_enforcer", "governor"};
+    const char *vals[]  = {c_zoya_thermal, c_touch, c_inaho, c_tenebrion, c_zoya_cpuset, c_zoya_boot, c_zoya_zram, c_zoya_swappiness, c_swappiness, c_gov_enforcer, c_governor};
 
     int direct_ok = 1;
     for (int i = 0; i < 11; i++) {
@@ -288,14 +288,14 @@ Java_kana_wesley_yamada_zoyakernel_manager_ZoyaKernelIoctl_nativeWriteStorage(
         }
     }
 
-    if (anya) (*env)->ReleaseStringUTFChars(env, anya, c_anya);
+    if (zoya_thermal) (*env)->ReleaseStringUTFChars(env, zoya_thermal, c_zoya_thermal);
     if (touch_boost) (*env)->ReleaseStringUTFChars(env, touch_boost, c_touch);
     if (inaho) (*env)->ReleaseStringUTFChars(env, inaho, c_inaho);
     if (tenebrion) (*env)->ReleaseStringUTFChars(env, tenebrion, c_tenebrion);
-    if (airani) (*env)->ReleaseStringUTFChars(env, airani, c_airani);
-    if (sandevistan) (*env)->ReleaseStringUTFChars(env, sandevistan, c_sandevistan);
-    if (moona) (*env)->ReleaseStringUTFChars(env, moona, c_moona);
-    if (sparxie) (*env)->ReleaseStringUTFChars(env, sparxie, c_sparxie);
+    if (zoya_cpuset) (*env)->ReleaseStringUTFChars(env, zoya_cpuset, c_zoya_cpuset);
+    if (zoya_boot) (*env)->ReleaseStringUTFChars(env, zoya_boot, c_zoya_boot);
+    if (zoya_zram) (*env)->ReleaseStringUTFChars(env, zoya_zram, c_zoya_zram);
+    if (zoya_swappiness) (*env)->ReleaseStringUTFChars(env, zoya_swappiness, c_zoya_swappiness);
     if (swappiness) (*env)->ReleaseStringUTFChars(env, swappiness, c_swappiness);
     if (gov_enforcer) (*env)->ReleaseStringUTFChars(env, gov_enforcer, c_gov_enforcer);
     if (governor) (*env)->ReleaseStringUTFChars(env, governor, c_governor);
@@ -307,7 +307,7 @@ Java_kana_wesley_yamada_zoyakernel_manager_ZoyaKernelIoctl_nativeWriteStorage(
 JNIEXPORT jstring JNICALL
 Java_kana_wesley_yamada_zoyakernel_manager_ZoyaKernelIoctl_nativeReadStorage(JNIEnv *env, jobject thiz) {
     elevate_thread_if_needed();
-    const char *files[] = {"anya_thermal", "touch_boost", "inaho", "tenebrion", "airani", "sandevistan", "moona_zram", "sparxie", "swappiness", "gov_enforcer", "governor"};
+    const char *files[] = {"zoya_thermal", "touch_boost", "inaho", "tenebrion", "zoya_cpuset", "zoya_boot", "zoya_zram", "zoya_swappiness", "swappiness", "gov_enforcer", "governor"};
     char buf[2048] = {0};
     int found_any = 0;
 

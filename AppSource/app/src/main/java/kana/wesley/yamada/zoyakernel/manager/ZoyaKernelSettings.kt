@@ -63,17 +63,17 @@ fun ZoyaKernelSettingsScreen(onNavigateBack: () -> Unit = {}) {
 
     var isLoaded by remember { mutableStateOf(ZoyaKernelIoctl.isLoaded) }
     val initialConfig = ZoyaKernelIoctl.cachedConfig
-    var anyaThermal by remember { mutableStateOf(initialConfig.anyaThermal) }
+    var zoyaThermal by remember { mutableStateOf(initialConfig.zoyaThermal) }
     var kanaBoost by remember { mutableStateOf(initialConfig.kanaBoost) }
     var performanceMode by remember { mutableStateOf(initialConfig.performanceMode) }
     
     var inahoAudio by remember { mutableStateOf(initialConfig.inahoAudio) }
     var tenebrion by remember { mutableStateOf(initialConfig.tenebrion) }
-    var airaniCpuset by remember { mutableStateOf(initialConfig.airaniCpuset) }
-    var sandevistan by remember { mutableStateOf(initialConfig.sandevistan) }
-    var moonaZram by remember { mutableStateOf(initialConfig.moonaZram) }
-    var sparxieSwap by remember { mutableStateOf(initialConfig.sparxieSwap) }
-    var sparxieEnabled by remember { mutableStateOf(initialConfig.sparxieEnabled) }
+    var zoyaCpuset by remember { mutableStateOf(initialConfig.zoyaCpuset) }
+    var zoyaBoot by remember { mutableStateOf(initialConfig.zoyaBoot) }
+    var zoyaZram by remember { mutableStateOf(initialConfig.zoyaZram) }
+    var zoyaSwappinessVal by remember { mutableStateOf(initialConfig.zoyaSwappinessVal) }
+    var zoyaSwappinessEnabled by remember { mutableStateOf(initialConfig.zoyaSwappinessEnabled) }
     var govEnforcerEnabled by remember { mutableStateOf(initialConfig.govEnforcerEnabled) }
     var enforcedGovernor by remember { mutableStateOf(initialConfig.enforcedGovernor) }
     var availableGovernors by remember { mutableStateOf<List<String>>(emptyList()) }
@@ -84,16 +84,16 @@ fun ZoyaKernelSettingsScreen(onNavigateBack: () -> Unit = {}) {
             val govs = ZoyaKernelIoctl.getAvailableGovernors()
             val curGov = ZoyaKernelIoctl.getCurrentGovernor()
             withContext(Dispatchers.Main) {
-                anyaThermal = config.anyaThermal
+                zoyaThermal = config.zoyaThermal
                 kanaBoost = config.kanaBoost
                 performanceMode = config.performanceMode
                 inahoAudio = config.inahoAudio
                 tenebrion = config.tenebrion
-                airaniCpuset = config.airaniCpuset
-                sandevistan = config.sandevistan
-                moonaZram = config.moonaZram
-                sparxieEnabled = config.sparxieEnabled
-                sparxieSwap = config.sparxieSwap
+                zoyaCpuset = config.zoyaCpuset
+                zoyaBoot = config.zoyaBoot
+                zoyaZram = config.zoyaZram
+                zoyaSwappinessEnabled = config.zoyaSwappinessEnabled
+                zoyaSwappinessVal = config.zoyaSwappinessVal
                 govEnforcerEnabled = config.govEnforcerEnabled
                 enforcedGovernor = config.enforcedGovernor.ifBlank { curGov ?: "schedutil" }
                 availableGovernors = govs
@@ -164,23 +164,23 @@ fun ZoyaKernelSettingsScreen(onNavigateBack: () -> Unit = {}) {
             
             Spacer(modifier = Modifier.height(16.dp))
             
-            // Anya Melfissa Thermal Card
+            // Zoya Thermal Card
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(12.dp),
                 colors = CardDefaults.cardColors(containerColor = CardDark)
             ) {
                 SettingToggleItem(
-                    title = "Anya Melfissa Thermal",
+                    title = "Zoya Thermal",
                     subtitle = "Spoof temperature to 30 ish",
-                    checked = anyaThermal,
+                    checked = zoyaThermal,
                     onCheckedChange = { 
                         try {
-                            anyaThermal = it
-                            ZoyaKernelIoctl.sendIoctl(ZoyaKernelIoctl.CMD_ANYA_THERMAL, if (it) 1L else 0L)
-                            ZoyaKernelIoctl.writeFeature("anya_thermal", if (it) "1" else "0")
+                            zoyaThermal = it
+                            ZoyaKernelIoctl.sendIoctl(ZoyaKernelIoctl.CMD_ZOYA_THERMAL, if (it) 1L else 0L)
+                            ZoyaKernelIoctl.writeFeature("zoya_thermal", if (it) "1" else "0")
                         } catch (e: Throwable) {
-                            android.util.Log.e("ZoyaKernelSettings", "Error toggling Anya Thermal", e)
+                            android.util.Log.e("ZoyaKernelSettings", "Error toggling Zoya Thermal", e)
                         }
                     },
                     modifier = Modifier.padding(16.dp)
@@ -337,24 +337,24 @@ fun ZoyaKernelSettingsScreen(onNavigateBack: () -> Unit = {}) {
 
             Spacer(modifier = Modifier.height(16.dp))
             
-            // Airani Cpuset Card
+            // Zoya CPUSet Cpuset Card
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(12.dp),
                 colors = CardDefaults.cardColors(containerColor = CardDark)
             ) {
                 SettingToggleItem(
-                    title = "Airani Iofifteen",
+                    title = "Zoya CPUSet",
                     subtitle = "Tweaks CPU Set",
-                    checked = airaniCpuset,
+                    checked = zoyaCpuset,
                     onCheckedChange = { 
                         try {
-                            airaniCpuset = it
-                            ZoyaKernelIoctl.sendIoctl(ZoyaKernelIoctl.CMD_AIRANI_CPUSET, if (it) 1L else 0L)
-                            ZoyaKernelIoctl.writeFeature("airani", if (it) "1" else "0")
+                            zoyaCpuset = it
+                            ZoyaKernelIoctl.sendIoctl(ZoyaKernelIoctl.CMD_ZOYA_CPUSET, if (it) 1L else 0L)
+                            ZoyaKernelIoctl.writeFeature("zoya_cpuset", if (it) "1" else "0")
                             showRebootToast()
                         } catch (e: Throwable) {
-                            android.util.Log.e("ZoyaKernelSettings", "Error toggling Airani", e)
+                            android.util.Log.e("ZoyaKernelSettings", "Error toggling Zoya CPUSet", e)
                         }
                     },
                     modifier = Modifier.padding(16.dp)
@@ -363,24 +363,24 @@ fun ZoyaKernelSettingsScreen(onNavigateBack: () -> Unit = {}) {
             
             Spacer(modifier = Modifier.height(16.dp))
             
-            // Sandevistan Card
+            // Zoya Boot Card
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(12.dp),
                 colors = CardDefaults.cardColors(containerColor = CardDark)
             ) {
                 SettingToggleItem(
-                    title = "Sandevistan Boot",
+                    title = "Zoya Boot",
                     subtitle = "Temporary performance boost during boot",
-                    checked = sandevistan,
+                    checked = zoyaBoot,
                     onCheckedChange = { 
                         try {
-                            sandevistan = it
-                            ZoyaKernelIoctl.sendIoctl(ZoyaKernelIoctl.CMD_SANDEVISTAN, if (it) 1L else 0L)
-                            ZoyaKernelIoctl.writeFeature("sandevistan", if (it) "1" else "0")
+                            zoyaBoot = it
+                            ZoyaKernelIoctl.sendIoctl(ZoyaKernelIoctl.CMD_ZOYA_BOOT, if (it) 1L else 0L)
+                            ZoyaKernelIoctl.writeFeature("zoya_boot", if (it) "1" else "0")
                             showRebootToast()
                         } catch (e: Throwable) {
-                            android.util.Log.e("ZoyaKernelSettings", "Error toggling Sandevistan", e)
+                            android.util.Log.e("ZoyaKernelSettings", "Error toggling Zoya Boot", e)
                         }
                     },
                     modifier = Modifier.padding(16.dp)
@@ -389,24 +389,24 @@ fun ZoyaKernelSettingsScreen(onNavigateBack: () -> Unit = {}) {
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            // Moona Hoshinova ZRAM Card
+            // Zoya ZRAM Card
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(12.dp),
                 colors = CardDefaults.cardColors(containerColor = CardDark)
             ) {
                 SettingToggleItem(
-                    title = "Moona Hoshinova ZRAM",
+                    title = "Zoya ZRAM",
                     subtitle = "Enforce page-cluster 0 & VMA readahead tweaks",
-                    checked = moonaZram,
+                    checked = zoyaZram,
                     onCheckedChange = { 
                         try {
-                            moonaZram = it
-                            ZoyaKernelIoctl.sendIoctl(ZoyaKernelIoctl.CMD_MOONA_ZRAM, if (it) 1L else 0L)
-                            ZoyaKernelIoctl.writeFeature("moona_zram", if (it) "1" else "0")
+                            zoyaZram = it
+                            ZoyaKernelIoctl.sendIoctl(ZoyaKernelIoctl.CMD_ZOYA_ZRAM, if (it) 1L else 0L)
+                            ZoyaKernelIoctl.writeFeature("zoya_zram", if (it) "1" else "0")
                             showRebootToast()
                         } catch (e: Throwable) {
-                            android.util.Log.e("ZoyaKernelSettings", "Error toggling Moona ZRAM", e)
+                            android.util.Log.e("ZoyaKernelSettings", "Error toggling Zoya ZRAM", e)
                         }
                     },
                     modifier = Modifier.padding(16.dp)
@@ -415,7 +415,7 @@ fun ZoyaKernelSettingsScreen(onNavigateBack: () -> Unit = {}) {
 
             Spacer(modifier = Modifier.height(16.dp))
             
-            // Sparxie Swappiness Card
+            // Zoya Swappiness Card
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(12.dp),
@@ -423,44 +423,44 @@ fun ZoyaKernelSettingsScreen(onNavigateBack: () -> Unit = {}) {
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     SettingToggleItem(
-                        title = "Sparxie Swappiness Tuner",
-                        subtitle = if (sparxieEnabled) "Adjust swappiness value (Current: ${sparxieSwap.toInt()})" else "Adjust swappiness value",
-                        checked = sparxieEnabled,
+                        title = "Zoya Swappiness Tuner",
+                        subtitle = if (zoyaSwappinessEnabled) "Adjust swappiness value (Current: ${zoyaSwappinessVal.toInt()})" else "Adjust swappiness value",
+                        checked = zoyaSwappinessEnabled,
                         onCheckedChange = { 
                             try {
-                                sparxieEnabled = it
+                                zoyaSwappinessEnabled = it
                                 showRebootToast()
                                 if (!it) {
-                                    sparxieSwap = 30f
-                                    ZoyaKernelIoctl.sendIoctl(ZoyaKernelIoctl.CMD_SPARXIE_SWAP, 30L)
-                                    ZoyaKernelIoctl.writeFeature("sparxie", "0")
+                                    zoyaSwappinessVal = 30f
+                                    ZoyaKernelIoctl.sendIoctl(ZoyaKernelIoctl.CMD_ZOYA_SWAP, 30L)
+                                    ZoyaKernelIoctl.writeFeature("zoya_swappiness", "0")
                                     ZoyaKernelIoctl.writeFeature("swappiness", "30")
                                 } else {
-                                    ZoyaKernelIoctl.sendIoctl(ZoyaKernelIoctl.CMD_SPARXIE_SWAP, sparxieSwap.toLong())
-                                    ZoyaKernelIoctl.writeFeature("sparxie", "1")
+                                    ZoyaKernelIoctl.sendIoctl(ZoyaKernelIoctl.CMD_ZOYA_SWAP, zoyaSwappinessVal.toLong())
+                                    ZoyaKernelIoctl.writeFeature("zoya_swappiness", "1")
                                 }
                             } catch (e: Throwable) {
-                                android.util.Log.e("ZoyaKernelSettings", "Error toggling Sparxie Swappiness", e)
+                                android.util.Log.e("ZoyaKernelSettings", "Error toggling Zoya Swappiness", e)
                             }
                         }
                     )
                     
-                    AnimatedVisibility(visible = sparxieEnabled) {
+                    AnimatedVisibility(visible = zoyaSwappinessEnabled) {
                         Column {
                             Spacer(modifier = Modifier.height(8.dp))
                             Slider(
-                                value = sparxieSwap,
+                                value = zoyaSwappinessVal,
                                 onValueChange = { 
                                     try {
-                                        sparxieSwap = it 
-                                        ZoyaKernelIoctl.sendIoctl(ZoyaKernelIoctl.CMD_SPARXIE_SWAP, it.toLong())
+                                        zoyaSwappinessVal = it 
+                                        ZoyaKernelIoctl.sendIoctl(ZoyaKernelIoctl.CMD_ZOYA_SWAP, it.toLong())
                                     } catch (e: Throwable) {
                                         android.util.Log.e("ZoyaKernelSettings", "Error updating swappiness slider", e)
                                     }
                                 },
                                 onValueChangeFinished = {
                                     try {
-                                        ZoyaKernelIoctl.writeFeature("swappiness", sparxieSwap.toInt().toString())
+                                        ZoyaKernelIoctl.writeFeature("swappiness", zoyaSwappinessVal.toInt().toString())
                                     } catch (e: Throwable) {
                                         android.util.Log.e("ZoyaKernelSettings", "Error saving swappiness", e)
                                     }

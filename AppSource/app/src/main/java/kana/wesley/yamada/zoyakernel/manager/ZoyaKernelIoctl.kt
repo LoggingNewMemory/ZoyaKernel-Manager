@@ -19,16 +19,16 @@
 package kana.wesley.yamada.zoyakernel.manager
 
 data class ZoyaKernelConfig(
-    val anyaThermal: Boolean = true,
+    val zoyaThermal: Boolean = true,
     val kanaBoost: Boolean = true,
     val performanceMode: String = "Balanced",
     val inahoAudio: Boolean = true,
     val tenebrion: Boolean = true,
-    val airaniCpuset: Boolean = true,
-    val sandevistan: Boolean = true,
-    val moonaZram: Boolean = true,
-    val sparxieEnabled: Boolean = true,
-    val sparxieSwap: Float = 30f,
+    val zoyaCpuset: Boolean = true,
+    val zoyaBoot: Boolean = true,
+    val zoyaZram: Boolean = true,
+    val zoyaSwappinessEnabled: Boolean = true,
+    val zoyaSwappinessVal: Float = 30f,
     val govEnforcerEnabled: Boolean = true,
     val enforcedGovernor: String = "schedutil"
 ) {
@@ -64,14 +64,14 @@ object ZoyaKernelIoctl {
     external fun nativeKillStaleInstances()
     external fun nativeWriteFeature(name: String, value: String): Boolean
     external fun nativeWriteStorage(
-        anya: String,
+        zoya_thermal: String,
         touchBoost: String,
         inaho: String,
         tenebrion: String,
-        airani: String,
-        sandevistan: String,
-        moona: String,
-        sparxie: String,
+        zoya_cpuset: String,
+        zoya_boot: String,
+        zoya_zram: String,
+        zoya_swappiness: String,
         swappiness: String,
         govEnforcer: String,
         governor: String
@@ -139,19 +139,16 @@ object ZoyaKernelIoctl {
 
     private val ioExecutor = java.util.concurrent.Executors.newSingleThreadExecutor()
 
-    const val CMD_ANYA_THERMAL = 0x392C8989L
+    const val CMD_ZOYA_THERMAL = 0x392C8989L
     const val CMD_KANA_TOUCH_BOOST_DISABLE = 0x7A1F2C3BL
     const val CMD_KANA_TOUCH_BOOST_BALANCED = 0x5C3E8A1DL
     const val CMD_KANA_TOUCH_BOOST_GAMING = 0x3B9C4E2FL
-    const val CMD_YAMADA_TOUCH_BOOST_DISABLE = CMD_KANA_TOUCH_BOOST_DISABLE
-    const val CMD_YAMADA_TOUCH_BOOST_BALANCED = CMD_KANA_TOUCH_BOOST_BALANCED
-    const val CMD_YAMADA_TOUCH_BOOST_GAMING = CMD_KANA_TOUCH_BOOST_GAMING
     const val CMD_INAHO_AUDIO = 0x1281817AL
     const val CMD_TENEBRION = 0x11EAF5CBL
-    const val CMD_SPARXIE_SWAP = 0x1B3FB033L
-    const val CMD_AIRANI_CPUSET = 0x2FC6501BL
-    const val CMD_SANDEVISTAN = 0x27B55B18L
-    const val CMD_MOONA_ZRAM = 0x3E8B1A4CL
+    const val CMD_ZOYA_SWAP = 0x1B3FB033L
+    const val CMD_ZOYA_CPUSET = 0x2FC6501BL
+    const val CMD_ZOYA_BOOT = 0x27B55B18L
+    const val CMD_ZOYA_ZRAM = 0x3E8B1A4CL
     const val CMD_GOV_ENFORCER = 0x474F5601L
     const val CMD_ZOYA_ELEVATE_ROOT = 0x53554901L
     const val ZOYA_ELEVATE_MAGIC = 0x4B414E4153550000L
@@ -258,7 +255,7 @@ object ZoyaKernelIoctl {
 
     private fun updateCache(name: String, value: String) {
         cachedConfig = when (name) {
-            "anya_thermal" -> cachedConfig.copy(anyaThermal = value != "0")
+            "zoya_thermal" -> cachedConfig.copy(zoyaThermal = value != "0")
             "touch_boost" -> {
                 val mode = when (value) {
                     "2" -> "Gaming"
@@ -269,11 +266,11 @@ object ZoyaKernelIoctl {
             }
             "inaho" -> cachedConfig.copy(inahoAudio = value != "0")
             "tenebrion" -> cachedConfig.copy(tenebrion = value != "0")
-            "airani" -> cachedConfig.copy(airaniCpuset = value != "0")
-            "sandevistan" -> cachedConfig.copy(sandevistan = value == "1")
-            "moona_zram" -> cachedConfig.copy(moonaZram = value != "0")
-            "sparxie" -> cachedConfig.copy(sparxieEnabled = value != "0")
-            "swappiness" -> cachedConfig.copy(sparxieSwap = value.toFloatOrNull()?.coerceIn(10f, 100f) ?: 30f)
+            "zoya_cpuset" -> cachedConfig.copy(zoyaCpuset = value != "0")
+            "zoya_boot" -> cachedConfig.copy(zoyaBoot = value == "1")
+            "zoya_zram" -> cachedConfig.copy(zoyaZram = value != "0")
+            "zoya_swappiness" -> cachedConfig.copy(zoyaSwappinessEnabled = value != "0")
+            "swappiness" -> cachedConfig.copy(zoyaSwappinessVal = value.toFloatOrNull()?.coerceIn(10f, 100f) ?: 30f)
             "gov_enforcer" -> cachedConfig.copy(govEnforcerEnabled = value != "0")
             "governor" -> cachedConfig.copy(enforcedGovernor = value.trim())
             else -> cachedConfig
@@ -299,29 +296,29 @@ object ZoyaKernelIoctl {
     }
 
     private fun doWriteStorage(config: ZoyaKernelConfig) {
-        val anyaVal = if (config.anyaThermal) "1" else "0"
+        val zoyaThermalVal = if (config.zoyaThermal) "1" else "0"
         val touchBoostVal = if (!config.kanaBoost) "0" else if (config.performanceMode == "Gaming") "2" else "1"
         val inahoVal = if (config.inahoAudio) "1" else "0"
         val tenebrionVal = if (config.tenebrion) "1" else "0"
-        val airaniVal = if (config.airaniCpuset) "1" else "0"
-        val sandevistanVal = if (config.sandevistan) "1" else "0"
-        val moonaVal = if (config.moonaZram) "1" else "0"
-        val sparxieVal = if (config.sparxieEnabled) "1" else "0"
-        val swappinessVal = if (config.sparxieEnabled) config.sparxieSwap.toInt().toString() else "30"
+        val zoyaCpusetVal = if (config.zoyaCpuset) "1" else "0"
+        val zoyaBootVal = if (config.zoyaBoot) "1" else "0"
+        val zoyaZramVal = if (config.zoyaZram) "1" else "0"
+        val zoyaSwappinessFlag = if (config.zoyaSwappinessEnabled) "1" else "0"
+        val swappinessVal = if (config.zoyaSwappinessEnabled) config.zoyaSwappinessVal.toInt().toString() else "30"
         val govEnforcerVal = if (config.govEnforcerEnabled) "1" else "0"
         val governorVal = if (config.enforcedGovernor.isNotBlank()) config.enforcedGovernor.trim() else "schedutil"
 
         var written = false
         if (isNativeRootSupported()) {
             written = nativeWriteStorage(
-                anya = anyaVal,
+                zoya_thermal = zoyaThermalVal,
                 touchBoost = touchBoostVal,
                 inaho = inahoVal,
                 tenebrion = tenebrionVal,
-                airani = airaniVal,
-                sandevistan = sandevistanVal,
-                moona = moonaVal,
-                sparxie = sparxieVal,
+                zoya_cpuset = zoyaCpusetVal,
+                zoya_boot = zoyaBootVal,
+                zoya_zram = zoyaZramVal,
+                zoya_swappiness = zoyaSwappinessFlag,
                 swappiness = swappinessVal,
                 govEnforcer = govEnforcerVal,
                 governor = governorVal
@@ -331,15 +328,15 @@ object ZoyaKernelIoctl {
         // Fallback to shell command if direct C write was not used or failed
         if (!written) {
             val cmd = "mkdir -p /data/ZoyaKernel && " +
-                    "echo -n $airaniVal > /data/ZoyaKernel/airani && " +
-                    "echo -n $sandevistanVal > /data/ZoyaKernel/sandevistan && " +
-                    "echo -n $moonaVal > /data/ZoyaKernel/moona_zram && " +
-                    "echo -n $sparxieVal > /data/ZoyaKernel/sparxie && " +
+                    "echo -n $zoyaCpusetVal > /data/ZoyaKernel/zoya_cpuset && " +
+                    "echo -n $zoyaBootVal > /data/ZoyaKernel/zoya_boot && " +
+                    "echo -n $zoyaZramVal > /data/ZoyaKernel/zoya_zram && " +
+                    "echo -n $zoyaSwappinessFlag > /data/ZoyaKernel/zoya_swappiness && " +
                     "echo -n $swappinessVal > /data/ZoyaKernel/swappiness && " +
                     "echo -n $inahoVal > /data/ZoyaKernel/inaho && " +
                     "echo -n $touchBoostVal > /data/ZoyaKernel/touch_boost && " +
                     "echo -n $tenebrionVal > /data/ZoyaKernel/tenebrion && " +
-                    "echo -n $anyaVal > /data/ZoyaKernel/anya_thermal && " +
+                    "echo -n $zoyaThermalVal > /data/ZoyaKernel/zoya_thermal && " +
                     "echo -n $govEnforcerVal > /data/ZoyaKernel/gov_enforcer && " +
                     "echo -n $governorVal > /data/ZoyaKernel/governor && " +
                     "chmod 755 /data/ZoyaKernel && chmod 644 /data/ZoyaKernel/*"
@@ -371,7 +368,7 @@ object ZoyaKernelIoctl {
         // 2. Fallback to shell command if direct C read returned empty
         if (map.isEmpty()) {
             try {
-                val cmd = "for f in anya_thermal touch_boost inaho tenebrion airani sandevistan moona_zram sparxie swappiness gov_enforcer governor; do if [ -f /data/ZoyaKernel/\$f ]; then echo \"\$f=\$(cat /data/ZoyaKernel/\$f)\"; fi; done"
+                val cmd = "for f in zoya_thermal touch_boost inaho tenebrion zoya_cpuset zoya_boot zoya_zram zoya_swappiness swappiness gov_enforcer governor; do if [ -f /data/ZoyaKernel/\$f ]; then echo \"\$f=\$(cat /data/ZoyaKernel/\$f)\"; fi; done"
                 val lines = runCommandWithOutput(cmd)
                 lines.forEach { line ->
                     val parts = line.split("=", limit = 2)
@@ -391,16 +388,16 @@ object ZoyaKernelIoctl {
             val performanceMode = if (touchBoost == "2") "Gaming" else if (touchBoost == "1") "Balanced" else cachedConfig.performanceMode
 
             val config = ZoyaKernelConfig(
-                anyaThermal = if (map.containsKey("anya_thermal")) map["anya_thermal"] != "0" else cachedConfig.anyaThermal,
+                zoyaThermal = if (map.containsKey("zoya_thermal")) map["zoya_thermal"] != "0" else cachedConfig.zoyaThermal,
                 kanaBoost = kanaBoost,
                 performanceMode = performanceMode,
                 inahoAudio = if (map.containsKey("inaho")) map["inaho"] != "0" else cachedConfig.inahoAudio,
                 tenebrion = if (map.containsKey("tenebrion")) map["tenebrion"] != "0" else cachedConfig.tenebrion,
-                airaniCpuset = if (map.containsKey("airani")) map["airani"] != "0" else cachedConfig.airaniCpuset,
-                sandevistan = if (map.containsKey("sandevistan")) map["sandevistan"] == "1" else cachedConfig.sandevistan,
-                moonaZram = if (map.containsKey("moona_zram")) map["moona_zram"] != "0" else cachedConfig.moonaZram,
-                sparxieEnabled = if (map.containsKey("sparxie")) map["sparxie"] != "0" else cachedConfig.sparxieEnabled,
-                sparxieSwap = map["swappiness"]?.toFloatOrNull()?.coerceIn(10f, 100f) ?: cachedConfig.sparxieSwap,
+                zoyaCpuset = if (map.containsKey("zoya_cpuset")) map["zoya_cpuset"] != "0" else cachedConfig.zoyaCpuset,
+                zoyaBoot = if (map.containsKey("zoya_boot")) map["zoya_boot"] == "1" else cachedConfig.zoyaBoot,
+                zoyaZram = if (map.containsKey("zoya_zram")) map["zoya_zram"] != "0" else cachedConfig.zoyaZram,
+                zoyaSwappinessEnabled = if (map.containsKey("zoya_swappiness")) map["zoya_swappiness"] != "0" else cachedConfig.zoyaSwappinessEnabled,
+                zoyaSwappinessVal = map["swappiness"]?.toFloatOrNull()?.coerceIn(10f, 100f) ?: cachedConfig.zoyaSwappinessVal,
                 govEnforcerEnabled = if (map.containsKey("gov_enforcer")) map["gov_enforcer"] != "0" else cachedConfig.govEnforcerEnabled,
                 enforcedGovernor = map["governor"]?.trim()?.ifBlank { null } ?: cachedConfig.enforcedGovernor
             )
@@ -437,7 +434,7 @@ object ZoyaKernelIoctl {
     fun applyAllSettings(context: android.content.Context? = null) {
         Thread {
             val config = readStorage()
-            sendIoctl(CMD_ANYA_THERMAL, if (config.anyaThermal) 1L else 0L)
+            sendIoctl(CMD_ZOYA_THERMAL, if (config.zoyaThermal) 1L else 0L)
             if (config.kanaBoost) {
                 if (config.performanceMode == "Gaming") {
                     sendIoctl(CMD_KANA_TOUCH_BOOST_GAMING, 1L)
@@ -449,13 +446,13 @@ object ZoyaKernelIoctl {
             }
             sendIoctl(CMD_INAHO_AUDIO, if (config.inahoAudio) 1L else 0L)
             sendIoctl(CMD_TENEBRION, if (config.tenebrion) 1L else 0L)
-            sendIoctl(CMD_AIRANI_CPUSET, if (config.airaniCpuset) 1L else 0L)
-            sendIoctl(CMD_SANDEVISTAN, if (config.sandevistan) 1L else 0L)
-            sendIoctl(CMD_MOONA_ZRAM, if (config.moonaZram) 1L else 0L)
-            if (config.sparxieEnabled) {
-                sendIoctl(CMD_SPARXIE_SWAP, config.sparxieSwap.toLong())
+            sendIoctl(CMD_ZOYA_CPUSET, if (config.zoyaCpuset) 1L else 0L)
+            sendIoctl(CMD_ZOYA_BOOT, if (config.zoyaBoot) 1L else 0L)
+            sendIoctl(CMD_ZOYA_ZRAM, if (config.zoyaZram) 1L else 0L)
+            if (config.zoyaSwappinessEnabled) {
+                sendIoctl(CMD_ZOYA_SWAP, config.zoyaSwappinessVal.toLong())
             } else {
-                sendIoctl(CMD_SPARXIE_SWAP, 30L)
+                sendIoctl(CMD_ZOYA_SWAP, 30L)
             }
             sendIoctl(CMD_GOV_ENFORCER, if (config.govEnforcerEnabled) 1L else 0L)
             if (config.govEnforcerEnabled && config.enforcedGovernor.isNotBlank()) {
