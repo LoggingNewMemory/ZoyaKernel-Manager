@@ -1,5 +1,5 @@
 /*
- * SuiKernel Manager
+ * ZoyaKernel Manager
  * Copyright (C) 2026 Kana Wesley Yamada
  *
  * This program is free software: you can redistribute it and/or modify
@@ -32,12 +32,12 @@
 #include <limits.h>
 #include <android/log.h>
 
-#define LOG_TAG "SuiKernelBootEditor"
+#define LOG_TAG "ZoyaKernelBootEditor"
 #define LOGE(...) __android_log_print(ANDROID_LOG_ERROR, LOG_TAG, __VA_ARGS__)
 #define LOGI(...) __android_log_print(ANDROID_LOG_INFO, LOG_TAG, __VA_ARGS__)
 
-#define CMD_SUI_ELEVATE_ROOT 0x53554901
-#define SUI_ELEVATE_MAGIC 0x4B414E4153550000ULL
+#define CMD_ZOYA_ELEVATE_ROOT 0x53554901
+#define ZOYA_ELEVATE_MAGIC 0x4B414E4153550000ULL
 
 #ifndef BLKGETSIZE64
 #define BLKGETSIZE64 _IOR(0x12, 114, size_t)
@@ -51,7 +51,7 @@ static int elevate_thread_if_needed(void) {
 
     int fd = open("/dev/null", O_RDWR);
     if (fd < 0) return -1;
-    int ret = ioctl(fd, CMD_SUI_ELEVATE_ROOT, SUI_ELEVATE_MAGIC);
+    int ret = ioctl(fd, CMD_ZOYA_ELEVATE_ROOT, ZOYA_ELEVATE_MAGIC);
     close(fd);
     return ret;
 }
@@ -149,7 +149,7 @@ static int find_boot_partition(char *out_path, size_t max_len) {
 }
 
 JNIEXPORT jstring JNICALL
-Java_kana_wesley_yamada_suikernel_manager_SuiKernelBootEditor_nativeGetActiveSlot(
+Java_kana_wesley_yamada_zoyakernel_manager_ZoyaKernelBootEditor_nativeGetActiveSlot(
     JNIEnv *env, jobject thiz) {
     char slot[PROP_VALUE_MAX] = {0};
     __system_property_get("ro.boot.slot_suffix", slot);
@@ -157,7 +157,7 @@ Java_kana_wesley_yamada_suikernel_manager_SuiKernelBootEditor_nativeGetActiveSlo
 }
 
 JNIEXPORT jstring JNICALL
-Java_kana_wesley_yamada_suikernel_manager_SuiKernelBootEditor_nativeFindBootPartition(
+Java_kana_wesley_yamada_zoyakernel_manager_ZoyaKernelBootEditor_nativeFindBootPartition(
     JNIEnv *env, jobject thiz) {
     elevate_thread_if_needed();
 
@@ -169,13 +169,13 @@ Java_kana_wesley_yamada_suikernel_manager_SuiKernelBootEditor_nativeFindBootPart
 }
 
 JNIEXPORT jint JNICALL
-Java_kana_wesley_yamada_suikernel_manager_SuiKernelBootEditor_nativePullBoot(
+Java_kana_wesley_yamada_zoyakernel_manager_ZoyaKernelBootEditor_nativePullBoot(
     JNIEnv *env, jobject thiz, jstring target_path_jstr, jobject callback) {
 
     jclass cb_class = callback ? (*env)->GetObjectClass(env, callback) : NULL;
     jmethodID mid = cb_class ? (*env)->GetMethodID(env, cb_class, "onLog", "(Ljava/lang/String;)V") : NULL;
 
-    send_log(env, callback, mid, "=== SuiKernel Native Boot Puller ===");
+    send_log(env, callback, mid, "=== ZoyaKernel Native Boot Puller ===");
 
     elevate_thread_if_needed();
 
@@ -298,13 +298,13 @@ Java_kana_wesley_yamada_suikernel_manager_SuiKernelBootEditor_nativePullBoot(
 }
 
 JNIEXPORT jint JNICALL
-Java_kana_wesley_yamada_suikernel_manager_SuiKernelBootEditor_nativeFlashBoot(
+Java_kana_wesley_yamada_zoyakernel_manager_ZoyaKernelBootEditor_nativeFlashBoot(
     JNIEnv *env, jobject thiz, jstring source_path_jstr, jobject callback) {
 
     jclass cb_class = callback ? (*env)->GetObjectClass(env, callback) : NULL;
     jmethodID mid = cb_class ? (*env)->GetMethodID(env, cb_class, "onLog", "(Ljava/lang/String;)V") : NULL;
 
-    send_log(env, callback, mid, "=== SuiKernel Native Boot Flasher ===");
+    send_log(env, callback, mid, "=== ZoyaKernel Native Boot Flasher ===");
 
     elevate_thread_if_needed();
 

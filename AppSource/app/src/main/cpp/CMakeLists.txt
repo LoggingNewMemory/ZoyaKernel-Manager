@@ -1,11 +1,11 @@
 cmake_minimum_required(VERSION 3.22.1)
-project("suikernel_ioctl")
+project("zoyakernel_ioctl")
 
-add_library(suikernel_ioctl SHARED
-    SuiKernelIoctl.c
-    SuiKernelBootEditor.c
+add_library(zoyakernel_ioctl SHARED
+    ZoyaKernelIoctl.c
+    ZoyaKernelBootEditor.c
     ModuleDetection.c
     FindGovernor.c
 )
 
-target_link_libraries(suikernel_ioctl android log)
+target_link_libraries(zoyakernel_ioctl android log)

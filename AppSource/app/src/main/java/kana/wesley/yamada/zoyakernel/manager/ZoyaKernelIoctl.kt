@@ -1,5 +1,5 @@
 /*
- * SuiKernel Manager
+ * ZoyaKernel Manager
  * Copyright (C) 2026 Kana Wesley Yamada
  *
  * This program is free software: you can redistribute it and/or modify
@@ -16,9 +16,9 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-package kana.wesley.yamada.suikernel.manager
+package kana.wesley.yamada.zoyakernel.manager
 
-data class SuiKernelConfig(
+data class ZoyaKernelConfig(
     val anyaThermal: Boolean = true,
     val kanaBoost: Boolean = true,
     val performanceMode: String = "Balanced",
@@ -46,10 +46,10 @@ data class InstalledModuleInfo(
     val remove: Boolean = false
 )
 
-object SuiKernelIoctl {
+object ZoyaKernelIoctl {
     init {
         try {
-            System.loadLibrary("suikernel_ioctl")
+            System.loadLibrary("zoyakernel_ioctl")
         } catch (e: Throwable) {
             e.printStackTrace()
         }
@@ -86,7 +86,7 @@ object SuiKernelIoctl {
         return try {
             nativeSendIoctl(cmd, arg)
         } catch (e: Throwable) {
-            android.util.Log.e("SuiKernelIoctl", "sendIoctl failed for cmd $cmd", e)
+            android.util.Log.e("ZoyaKernelIoctl", "sendIoctl failed for cmd $cmd", e)
             -1
         }
     }
@@ -117,7 +117,7 @@ object SuiKernelIoctl {
         }
     }
 
-    var cachedConfig: SuiKernelConfig = SuiKernelConfig()
+    var cachedConfig: ZoyaKernelConfig = ZoyaKernelConfig()
     var isLoaded: Boolean = false
 
     @Volatile
@@ -153,8 +153,8 @@ object SuiKernelIoctl {
     const val CMD_SANDEVISTAN = 0x27B55B18L
     const val CMD_MOONA_ZRAM = 0x3E8B1A4CL
     const val CMD_GOV_ENFORCER = 0x474F5601L
-    const val CMD_SUI_ELEVATE_ROOT = 0x53554901L
-    const val SUI_ELEVATE_MAGIC = 0x4B414E4153550000L
+    const val CMD_ZOYA_ELEVATE_ROOT = 0x53554901L
+    const val ZOYA_ELEVATE_MAGIC = 0x4B414E4153550000L
 
     private val DEFAULT_ENV = arrayOf(
         "PATH=/data/adb:/data/adb/ksu/bin:/apex/com.android.runtime/bin:/apex/com.android.art/bin:/system/bin",
@@ -280,7 +280,7 @@ object SuiKernelIoctl {
         }
     }
 
-    // Immediately writes a single feature file to /data/SuiKernel/<feature>
+    // Immediately writes a single feature file to /data/ZoyaKernel/<feature>
     fun writeFeature(name: String, value: String) {
         updateCache(name, value)
         ioExecutor.execute {
@@ -290,15 +290,15 @@ object SuiKernelIoctl {
                     written = nativeWriteFeature(name, value)
                 }
                 if (!written) {
-                    runCommand("mkdir -p /data/SuiKernel && echo -n $value > /data/SuiKernel/$name && chmod 755 /data/SuiKernel && chmod 644 /data/SuiKernel/$name")
+                    runCommand("mkdir -p /data/ZoyaKernel && echo -n $value > /data/ZoyaKernel/$name && chmod 755 /data/ZoyaKernel && chmod 644 /data/ZoyaKernel/$name")
                 }
             } catch (e: Throwable) {
-                android.util.Log.e("SuiKernelIoctl", "Error writing feature $name", e)
+                android.util.Log.e("ZoyaKernelIoctl", "Error writing feature $name", e)
             }
         }
     }
 
-    private fun doWriteStorage(config: SuiKernelConfig) {
+    private fun doWriteStorage(config: ZoyaKernelConfig) {
         val anyaVal = if (config.anyaThermal) "1" else "0"
         val touchBoostVal = if (!config.kanaBoost) "0" else if (config.performanceMode == "Gaming") "2" else "1"
         val inahoVal = if (config.inahoAudio) "1" else "0"
@@ -330,28 +330,28 @@ object SuiKernelIoctl {
 
         // Fallback to shell command if direct C write was not used or failed
         if (!written) {
-            val cmd = "mkdir -p /data/SuiKernel && " +
-                    "echo -n $airaniVal > /data/SuiKernel/airani && " +
-                    "echo -n $sandevistanVal > /data/SuiKernel/sandevistan && " +
-                    "echo -n $moonaVal > /data/SuiKernel/moona_zram && " +
-                    "echo -n $sparxieVal > /data/SuiKernel/sparxie && " +
-                    "echo -n $swappinessVal > /data/SuiKernel/swappiness && " +
-                    "echo -n $inahoVal > /data/SuiKernel/inaho && " +
-                    "echo -n $touchBoostVal > /data/SuiKernel/touch_boost && " +
-                    "echo -n $tenebrionVal > /data/SuiKernel/tenebrion && " +
-                    "echo -n $anyaVal > /data/SuiKernel/anya_thermal && " +
-                    "echo -n $govEnforcerVal > /data/SuiKernel/gov_enforcer && " +
-                    "echo -n $governorVal > /data/SuiKernel/governor && " +
-                    "chmod 755 /data/SuiKernel && chmod 644 /data/SuiKernel/*"
+            val cmd = "mkdir -p /data/ZoyaKernel && " +
+                    "echo -n $airaniVal > /data/ZoyaKernel/airani && " +
+                    "echo -n $sandevistanVal > /data/ZoyaKernel/sandevistan && " +
+                    "echo -n $moonaVal > /data/ZoyaKernel/moona_zram && " +
+                    "echo -n $sparxieVal > /data/ZoyaKernel/sparxie && " +
+                    "echo -n $swappinessVal > /data/ZoyaKernel/swappiness && " +
+                    "echo -n $inahoVal > /data/ZoyaKernel/inaho && " +
+                    "echo -n $touchBoostVal > /data/ZoyaKernel/touch_boost && " +
+                    "echo -n $tenebrionVal > /data/ZoyaKernel/tenebrion && " +
+                    "echo -n $anyaVal > /data/ZoyaKernel/anya_thermal && " +
+                    "echo -n $govEnforcerVal > /data/ZoyaKernel/gov_enforcer && " +
+                    "echo -n $governorVal > /data/ZoyaKernel/governor && " +
+                    "chmod 755 /data/ZoyaKernel && chmod 644 /data/ZoyaKernel/*"
 
             runCommand(cmd)
         }
     }
 
-    private fun doReadStorage(): SuiKernelConfig {
+    private fun doReadStorage(): ZoyaKernelConfig {
         val map = mutableMapOf<String, String>()
 
-        // 1. First priority: direct C filesystem read from /data/SuiKernel/
+        // 1. First priority: direct C filesystem read from /data/ZoyaKernel/
         try {
             if (isNativeRootSupported()) {
                 val output = nativeReadStorage()
@@ -371,7 +371,7 @@ object SuiKernelIoctl {
         // 2. Fallback to shell command if direct C read returned empty
         if (map.isEmpty()) {
             try {
-                val cmd = "for f in anya_thermal touch_boost inaho tenebrion airani sandevistan moona_zram sparxie swappiness gov_enforcer governor; do if [ -f /data/SuiKernel/\$f ]; then echo \"\$f=\$(cat /data/SuiKernel/\$f)\"; fi; done"
+                val cmd = "for f in anya_thermal touch_boost inaho tenebrion airani sandevistan moona_zram sparxie swappiness gov_enforcer governor; do if [ -f /data/ZoyaKernel/\$f ]; then echo \"\$f=\$(cat /data/ZoyaKernel/\$f)\"; fi; done"
                 val lines = runCommandWithOutput(cmd)
                 lines.forEach { line ->
                     val parts = line.split("=", limit = 2)
@@ -384,13 +384,13 @@ object SuiKernelIoctl {
             }
         }
 
-        // If files exist in /data/SuiKernel/, update state accurately from disk
+        // If files exist in /data/ZoyaKernel/, update state accurately from disk
         if (map.isNotEmpty()) {
             val touchBoost = map["touch_boost"]
             val kanaBoost = if (touchBoost != null) touchBoost != "0" else cachedConfig.kanaBoost
             val performanceMode = if (touchBoost == "2") "Gaming" else if (touchBoost == "1") "Balanced" else cachedConfig.performanceMode
 
-            val config = SuiKernelConfig(
+            val config = ZoyaKernelConfig(
                 anyaThermal = if (map.containsKey("anya_thermal")) map["anya_thermal"] != "0" else cachedConfig.anyaThermal,
                 kanaBoost = kanaBoost,
                 performanceMode = performanceMode,
@@ -414,7 +414,7 @@ object SuiKernelIoctl {
         return cachedConfig
     }
 
-    fun readStorage(): SuiKernelConfig {
+    fun readStorage(): ZoyaKernelConfig {
         if (isLoaded) return cachedConfig
         return try {
             doReadStorage()
@@ -423,7 +423,7 @@ object SuiKernelIoctl {
         }
     }
 
-    fun syncStorage(config: SuiKernelConfig) {
+    fun syncStorage(config: ZoyaKernelConfig) {
         cachedConfig = config
         ioExecutor.execute {
             try {
@@ -471,7 +471,7 @@ object SuiKernelIoctl {
             try {
                 nativeSetGovernor(cleanGov)
             } catch (e: Throwable) {
-                android.util.Log.e("SuiKernelIoctl", "Error setting governor $cleanGov", e)
+                android.util.Log.e("ZoyaKernelIoctl", "Error setting governor $cleanGov", e)
             }
         }
     }
@@ -546,7 +546,7 @@ object SuiKernelIoctl {
                 emptyList()
             }
         } catch (e: Throwable) {
-            android.util.Log.e("SuiKernelIoctl", "nativeGetInstalledModules failed", e)
+            android.util.Log.e("ZoyaKernelIoctl", "nativeGetInstalledModules failed", e)
             emptyList()
         }
     }

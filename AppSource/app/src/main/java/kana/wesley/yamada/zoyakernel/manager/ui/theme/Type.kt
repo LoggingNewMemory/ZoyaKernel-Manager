@@ -1,5 +1,5 @@
 /*
- * SuiKernel Manager
+ * ZoyaKernel Manager
  * Copyright (C) 2026 Kana Wesley Yamada
  *
  * This program is free software: you can redistribute it and/or modify
@@ -16,7 +16,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-package kana.wesley.yamada.suikernel.manager.ui.theme
+package kana.wesley.yamada.zoyakernel.manager.ui.theme
 
 import androidx.compose.material3.Typography
 import androidx.compose.ui.text.TextStyle
@@ -24,7 +24,7 @@ import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
-import kana.wesley.yamada.suikernel.manager.R
+import kana.wesley.yamada.zoyakernel.manager.R
 
 val GoogleSansFlex = FontFamily(
     Font(R.font.googlesansflex_24pt_light, FontWeight.Light),

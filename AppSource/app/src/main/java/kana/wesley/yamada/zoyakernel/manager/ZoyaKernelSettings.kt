@@ -1,5 +1,5 @@
 /*
- * SuiKernel Manager
+ * ZoyaKernel Manager
  * Copyright (C) 2026 Kana Wesley Yamada
  *
  * This program is free software: you can redistribute it and/or modify
@@ -16,7 +16,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-package kana.wesley.yamada.suikernel.manager
+package kana.wesley.yamada.zoyakernel.manager
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
@@ -40,10 +40,10 @@ import androidx.activity.compose.BackHandler
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import kana.wesley.yamada.suikernel.manager.ui.theme.*
+import kana.wesley.yamada.zoyakernel.manager.ui.theme.*
 
 @Composable
-fun SuiKernelSettingsScreen(onNavigateBack: () -> Unit = {}) {
+fun ZoyaKernelSettingsScreen(onNavigateBack: () -> Unit = {}) {
     BackHandler(onBack = onNavigateBack)
     val context = androidx.compose.ui.platform.LocalContext.current
     val coroutineScope = rememberCoroutineScope()
@@ -61,8 +61,8 @@ fun SuiKernelSettingsScreen(onNavigateBack: () -> Unit = {}) {
         }
     }
 
-    var isLoaded by remember { mutableStateOf(SuiKernelIoctl.isLoaded) }
-    val initialConfig = SuiKernelIoctl.cachedConfig
+    var isLoaded by remember { mutableStateOf(ZoyaKernelIoctl.isLoaded) }
+    val initialConfig = ZoyaKernelIoctl.cachedConfig
     var anyaThermal by remember { mutableStateOf(initialConfig.anyaThermal) }
     var kanaBoost by remember { mutableStateOf(initialConfig.kanaBoost) }
     var performanceMode by remember { mutableStateOf(initialConfig.performanceMode) }
@@ -80,9 +80,9 @@ fun SuiKernelSettingsScreen(onNavigateBack: () -> Unit = {}) {
 
     LaunchedEffect(Unit) {
         withContext(Dispatchers.IO) {
-            val config = SuiKernelIoctl.readStorage()
-            val govs = SuiKernelIoctl.getAvailableGovernors()
-            val curGov = SuiKernelIoctl.getCurrentGovernor()
+            val config = ZoyaKernelIoctl.readStorage()
+            val govs = ZoyaKernelIoctl.getAvailableGovernors()
+            val curGov = ZoyaKernelIoctl.getCurrentGovernor()
             withContext(Dispatchers.Main) {
                 anyaThermal = config.anyaThermal
                 kanaBoost = config.kanaBoost
@@ -140,7 +140,7 @@ fun SuiKernelSettingsScreen(onNavigateBack: () -> Unit = {}) {
                     
                     Column {
                         Text(
-                            text = "SuiKernel Settings",
+                            text = "ZoyaKernel Settings",
                             fontFamily = GoogleSansFlex,
                             fontWeight = FontWeight.Medium,
                             fontSize = 20.sp,
@@ -150,7 +150,7 @@ fun SuiKernelSettingsScreen(onNavigateBack: () -> Unit = {}) {
                         Text(
                             text = buildAnnotatedString {
                                 withStyle(SpanStyle(color = Color(0xFFE05A67))) { append("Customize ") }
-                                withStyle(SpanStyle(color = Color(0xFF26C6DA))) { append("SuiKernel ") }
+                                withStyle(SpanStyle(color = Color(0xFF26C6DA))) { append("ZoyaKernel ") }
                                 withStyle(SpanStyle(color = Color.White)) { append("Built-In ") }
                                 withStyle(SpanStyle(color = Color(0xFFA1D477))) { append("Driver") }
                             },
@@ -177,10 +177,10 @@ fun SuiKernelSettingsScreen(onNavigateBack: () -> Unit = {}) {
                     onCheckedChange = { 
                         try {
                             anyaThermal = it
-                            SuiKernelIoctl.sendIoctl(SuiKernelIoctl.CMD_ANYA_THERMAL, if (it) 1L else 0L)
-                            SuiKernelIoctl.writeFeature("anya_thermal", if (it) "1" else "0")
+                            ZoyaKernelIoctl.sendIoctl(ZoyaKernelIoctl.CMD_ANYA_THERMAL, if (it) 1L else 0L)
+                            ZoyaKernelIoctl.writeFeature("anya_thermal", if (it) "1" else "0")
                         } catch (e: Throwable) {
-                            android.util.Log.e("SuiKernelSettings", "Error toggling Anya Thermal", e)
+                            android.util.Log.e("ZoyaKernelSettings", "Error toggling Anya Thermal", e)
                         }
                     },
                     modifier = Modifier.padding(16.dp)
@@ -205,18 +205,18 @@ fun SuiKernelSettingsScreen(onNavigateBack: () -> Unit = {}) {
                                 kanaBoost = it 
                                 if (it) {
                                     if (performanceMode == "Gaming") {
-                                        SuiKernelIoctl.sendIoctl(SuiKernelIoctl.CMD_KANA_TOUCH_BOOST_GAMING, 1L)
-                                        SuiKernelIoctl.writeFeature("touch_boost", "2")
+                                        ZoyaKernelIoctl.sendIoctl(ZoyaKernelIoctl.CMD_KANA_TOUCH_BOOST_GAMING, 1L)
+                                        ZoyaKernelIoctl.writeFeature("touch_boost", "2")
                                     } else {
-                                        SuiKernelIoctl.sendIoctl(SuiKernelIoctl.CMD_KANA_TOUCH_BOOST_BALANCED, 1L)
-                                        SuiKernelIoctl.writeFeature("touch_boost", "1")
+                                        ZoyaKernelIoctl.sendIoctl(ZoyaKernelIoctl.CMD_KANA_TOUCH_BOOST_BALANCED, 1L)
+                                        ZoyaKernelIoctl.writeFeature("touch_boost", "1")
                                     }
                                 } else {
-                                    SuiKernelIoctl.sendIoctl(SuiKernelIoctl.CMD_KANA_TOUCH_BOOST_DISABLE, 1L)
-                                    SuiKernelIoctl.writeFeature("touch_boost", "0")
+                                    ZoyaKernelIoctl.sendIoctl(ZoyaKernelIoctl.CMD_KANA_TOUCH_BOOST_DISABLE, 1L)
+                                    ZoyaKernelIoctl.writeFeature("touch_boost", "0")
                                 }
                             } catch (e: Throwable) {
-                                android.util.Log.e("SuiKernelSettings", "Error toggling Touch Boost", e)
+                                android.util.Log.e("ZoyaKernelSettings", "Error toggling Touch Boost", e)
                             }
                         }
                     )
@@ -232,10 +232,10 @@ fun SuiKernelSettingsScreen(onNavigateBack: () -> Unit = {}) {
                                 onClick = { 
                                     try {
                                         performanceMode = "Balanced" 
-                                        SuiKernelIoctl.sendIoctl(SuiKernelIoctl.CMD_KANA_TOUCH_BOOST_BALANCED, 1L)
-                                        SuiKernelIoctl.writeFeature("touch_boost", "1")
+                                        ZoyaKernelIoctl.sendIoctl(ZoyaKernelIoctl.CMD_KANA_TOUCH_BOOST_BALANCED, 1L)
+                                        ZoyaKernelIoctl.writeFeature("touch_boost", "1")
                                     } catch (e: Throwable) {
-                                        android.util.Log.e("SuiKernelSettings", "Error setting Balanced", e)
+                                        android.util.Log.e("ZoyaKernelSettings", "Error setting Balanced", e)
                                     }
                                 },
                                 modifier = Modifier.fillMaxWidth().height(48.dp),
@@ -260,10 +260,10 @@ fun SuiKernelSettingsScreen(onNavigateBack: () -> Unit = {}) {
                                 onClick = { 
                                     try {
                                         performanceMode = "Gaming" 
-                                        SuiKernelIoctl.sendIoctl(SuiKernelIoctl.CMD_KANA_TOUCH_BOOST_GAMING, 1L)
-                                        SuiKernelIoctl.writeFeature("touch_boost", "2")
+                                        ZoyaKernelIoctl.sendIoctl(ZoyaKernelIoctl.CMD_KANA_TOUCH_BOOST_GAMING, 1L)
+                                        ZoyaKernelIoctl.writeFeature("touch_boost", "2")
                                     } catch (e: Throwable) {
-                                        android.util.Log.e("SuiKernelSettings", "Error setting Gaming", e)
+                                        android.util.Log.e("ZoyaKernelSettings", "Error setting Gaming", e)
                                     }
                                 },
                                 modifier = Modifier.fillMaxWidth().height(48.dp),
@@ -300,10 +300,10 @@ fun SuiKernelSettingsScreen(onNavigateBack: () -> Unit = {}) {
                     onCheckedChange = { 
                         try {
                             inahoAudio = it
-                            SuiKernelIoctl.sendIoctl(SuiKernelIoctl.CMD_INAHO_AUDIO, if (it) 1L else 0L)
-                            SuiKernelIoctl.writeFeature("inaho", if (it) "1" else "0")
+                            ZoyaKernelIoctl.sendIoctl(ZoyaKernelIoctl.CMD_INAHO_AUDIO, if (it) 1L else 0L)
+                            ZoyaKernelIoctl.writeFeature("inaho", if (it) "1" else "0")
                         } catch (e: Throwable) {
-                            android.util.Log.e("SuiKernelSettings", "Error toggling Inaho Audio", e)
+                            android.util.Log.e("ZoyaKernelSettings", "Error toggling Inaho Audio", e)
                         }
                     },
                     modifier = Modifier.padding(16.dp)
@@ -325,10 +325,10 @@ fun SuiKernelSettingsScreen(onNavigateBack: () -> Unit = {}) {
                     onCheckedChange = { 
                         try {
                             tenebrion = it
-                            SuiKernelIoctl.sendIoctl(SuiKernelIoctl.CMD_TENEBRION, if (it) 1L else 0L)
-                            SuiKernelIoctl.writeFeature("tenebrion", if (it) "1" else "0")
+                            ZoyaKernelIoctl.sendIoctl(ZoyaKernelIoctl.CMD_TENEBRION, if (it) 1L else 0L)
+                            ZoyaKernelIoctl.writeFeature("tenebrion", if (it) "1" else "0")
                         } catch (e: Throwable) {
-                            android.util.Log.e("SuiKernelSettings", "Error toggling Tenebrion", e)
+                            android.util.Log.e("ZoyaKernelSettings", "Error toggling Tenebrion", e)
                         }
                     },
                     modifier = Modifier.padding(16.dp)
@@ -350,11 +350,11 @@ fun SuiKernelSettingsScreen(onNavigateBack: () -> Unit = {}) {
                     onCheckedChange = { 
                         try {
                             airaniCpuset = it
-                            SuiKernelIoctl.sendIoctl(SuiKernelIoctl.CMD_AIRANI_CPUSET, if (it) 1L else 0L)
-                            SuiKernelIoctl.writeFeature("airani", if (it) "1" else "0")
+                            ZoyaKernelIoctl.sendIoctl(ZoyaKernelIoctl.CMD_AIRANI_CPUSET, if (it) 1L else 0L)
+                            ZoyaKernelIoctl.writeFeature("airani", if (it) "1" else "0")
                             showRebootToast()
                         } catch (e: Throwable) {
-                            android.util.Log.e("SuiKernelSettings", "Error toggling Airani", e)
+                            android.util.Log.e("ZoyaKernelSettings", "Error toggling Airani", e)
                         }
                     },
                     modifier = Modifier.padding(16.dp)
@@ -376,11 +376,11 @@ fun SuiKernelSettingsScreen(onNavigateBack: () -> Unit = {}) {
                     onCheckedChange = { 
                         try {
                             sandevistan = it
-                            SuiKernelIoctl.sendIoctl(SuiKernelIoctl.CMD_SANDEVISTAN, if (it) 1L else 0L)
-                            SuiKernelIoctl.writeFeature("sandevistan", if (it) "1" else "0")
+                            ZoyaKernelIoctl.sendIoctl(ZoyaKernelIoctl.CMD_SANDEVISTAN, if (it) 1L else 0L)
+                            ZoyaKernelIoctl.writeFeature("sandevistan", if (it) "1" else "0")
                             showRebootToast()
                         } catch (e: Throwable) {
-                            android.util.Log.e("SuiKernelSettings", "Error toggling Sandevistan", e)
+                            android.util.Log.e("ZoyaKernelSettings", "Error toggling Sandevistan", e)
                         }
                     },
                     modifier = Modifier.padding(16.dp)
@@ -402,11 +402,11 @@ fun SuiKernelSettingsScreen(onNavigateBack: () -> Unit = {}) {
                     onCheckedChange = { 
                         try {
                             moonaZram = it
-                            SuiKernelIoctl.sendIoctl(SuiKernelIoctl.CMD_MOONA_ZRAM, if (it) 1L else 0L)
-                            SuiKernelIoctl.writeFeature("moona_zram", if (it) "1" else "0")
+                            ZoyaKernelIoctl.sendIoctl(ZoyaKernelIoctl.CMD_MOONA_ZRAM, if (it) 1L else 0L)
+                            ZoyaKernelIoctl.writeFeature("moona_zram", if (it) "1" else "0")
                             showRebootToast()
                         } catch (e: Throwable) {
-                            android.util.Log.e("SuiKernelSettings", "Error toggling Moona ZRAM", e)
+                            android.util.Log.e("ZoyaKernelSettings", "Error toggling Moona ZRAM", e)
                         }
                     },
                     modifier = Modifier.padding(16.dp)
@@ -432,15 +432,15 @@ fun SuiKernelSettingsScreen(onNavigateBack: () -> Unit = {}) {
                                 showRebootToast()
                                 if (!it) {
                                     sparxieSwap = 30f
-                                    SuiKernelIoctl.sendIoctl(SuiKernelIoctl.CMD_SPARXIE_SWAP, 30L)
-                                    SuiKernelIoctl.writeFeature("sparxie", "0")
-                                    SuiKernelIoctl.writeFeature("swappiness", "30")
+                                    ZoyaKernelIoctl.sendIoctl(ZoyaKernelIoctl.CMD_SPARXIE_SWAP, 30L)
+                                    ZoyaKernelIoctl.writeFeature("sparxie", "0")
+                                    ZoyaKernelIoctl.writeFeature("swappiness", "30")
                                 } else {
-                                    SuiKernelIoctl.sendIoctl(SuiKernelIoctl.CMD_SPARXIE_SWAP, sparxieSwap.toLong())
-                                    SuiKernelIoctl.writeFeature("sparxie", "1")
+                                    ZoyaKernelIoctl.sendIoctl(ZoyaKernelIoctl.CMD_SPARXIE_SWAP, sparxieSwap.toLong())
+                                    ZoyaKernelIoctl.writeFeature("sparxie", "1")
                                 }
                             } catch (e: Throwable) {
-                                android.util.Log.e("SuiKernelSettings", "Error toggling Sparxie Swappiness", e)
+                                android.util.Log.e("ZoyaKernelSettings", "Error toggling Sparxie Swappiness", e)
                             }
                         }
                     )
@@ -453,16 +453,16 @@ fun SuiKernelSettingsScreen(onNavigateBack: () -> Unit = {}) {
                                 onValueChange = { 
                                     try {
                                         sparxieSwap = it 
-                                        SuiKernelIoctl.sendIoctl(SuiKernelIoctl.CMD_SPARXIE_SWAP, it.toLong())
+                                        ZoyaKernelIoctl.sendIoctl(ZoyaKernelIoctl.CMD_SPARXIE_SWAP, it.toLong())
                                     } catch (e: Throwable) {
-                                        android.util.Log.e("SuiKernelSettings", "Error updating swappiness slider", e)
+                                        android.util.Log.e("ZoyaKernelSettings", "Error updating swappiness slider", e)
                                     }
                                 },
                                 onValueChangeFinished = {
                                     try {
-                                        SuiKernelIoctl.writeFeature("swappiness", sparxieSwap.toInt().toString())
+                                        ZoyaKernelIoctl.writeFeature("swappiness", sparxieSwap.toInt().toString())
                                     } catch (e: Throwable) {
-                                        android.util.Log.e("SuiKernelSettings", "Error saving swappiness", e)
+                                        android.util.Log.e("ZoyaKernelSettings", "Error saving swappiness", e)
                                     }
                                 },
                                 valueRange = 10f..100f,
@@ -493,14 +493,14 @@ fun SuiKernelSettingsScreen(onNavigateBack: () -> Unit = {}) {
                         onCheckedChange = { 
                             try {
                                 govEnforcerEnabled = it
-                                SuiKernelIoctl.sendIoctl(SuiKernelIoctl.CMD_GOV_ENFORCER, if (it) 1L else 0L)
-                                SuiKernelIoctl.writeFeature("gov_enforcer", if (it) "1" else "0")
+                                ZoyaKernelIoctl.sendIoctl(ZoyaKernelIoctl.CMD_GOV_ENFORCER, if (it) 1L else 0L)
+                                ZoyaKernelIoctl.writeFeature("gov_enforcer", if (it) "1" else "0")
                                 if (it && enforcedGovernor.isNotBlank()) {
-                                    SuiKernelIoctl.applyGovernor(enforcedGovernor)
+                                    ZoyaKernelIoctl.applyGovernor(enforcedGovernor)
                                 }
                                 showRebootToast()
                             } catch (e: Throwable) {
-                                android.util.Log.e("SuiKernelSettings", "Error toggling Governor Enforcer", e)
+                                android.util.Log.e("ZoyaKernelSettings", "Error toggling Governor Enforcer", e)
                             }
                         }
                     )
@@ -528,11 +528,11 @@ fun SuiKernelSettingsScreen(onNavigateBack: () -> Unit = {}) {
                                     onClick = { 
                                         try {
                                             enforcedGovernor = gov
-                                            SuiKernelIoctl.writeFeature("governor", gov)
-                                            SuiKernelIoctl.applyGovernor(gov)
+                                            ZoyaKernelIoctl.writeFeature("governor", gov)
+                                            ZoyaKernelIoctl.applyGovernor(gov)
                                             showRebootToast()
                                         } catch (e: Throwable) {
-                                            android.util.Log.e("SuiKernelSettings", "Error setting governor $gov", e)
+                                            android.util.Log.e("ZoyaKernelSettings", "Error setting governor $gov", e)
                                         }
                                     },
                                     modifier = Modifier.fillMaxWidth().height(48.dp),

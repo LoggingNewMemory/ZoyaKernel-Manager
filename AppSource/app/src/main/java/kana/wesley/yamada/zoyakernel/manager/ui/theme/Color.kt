@@ -1,5 +1,5 @@
 /*
- * SuiKernel Manager
+ * ZoyaKernel Manager
  * Copyright (C) 2026 Kana Wesley Yamada
  *
  * This program is free software: you can redistribute it and/or modify
@@ -16,18 +16,14 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-package kana.wesley.yamada.suikernel.manager
+package kana.wesley.yamada.zoyakernel.manager.ui.theme
 
-import android.content.BroadcastReceiver
-import android.content.Context
-import android.content.Intent
-import android.util.Log
+import androidx.compose.ui.graphics.Color
 
-class BootReceiver : BroadcastReceiver() {
-    override fun onReceive(context: Context, intent: Intent) {
-        if (intent.action == Intent.ACTION_BOOT_COMPLETED) {
-            Log.d("SuiKernel", "Boot completed, applying SuiKernel settings...")
-            SuiKernelIoctl.applyAllSettings(context)
-        }
-    }
-}
+val BackgroundDark = Color(0xFF191B1C)
+val CardDark = Color(0xFF262A2E)
+val PrimaryCyan = Color(0xFF009AA6)
+val TextPrimary = Color(0xFFFFFFFF)
+val TextSecondary = Color(0xFFB0B3B8)
+val AccentRed = Color(0xFFE53935)
+val PillBackground = Color(0xFF1E2124)

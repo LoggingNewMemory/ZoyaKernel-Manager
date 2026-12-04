@@ -1,5 +1,5 @@
 /*
- * SuiKernel Manager
+ * ZoyaKernel Manager
  * Copyright (C) 2026 Kana Wesley Yamada
  *
  * This program is free software: you can redistribute it and/or modify
@@ -16,7 +16,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-package kana.wesley.yamada.suikernel.manager
+package kana.wesley.yamada.zoyakernel.manager
 
 import android.content.Intent
 import android.net.Uri
@@ -41,7 +41,7 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import kana.wesley.yamada.suikernel.manager.ui.theme.*
+import kana.wesley.yamada.zoyakernel.manager.ui.theme.*
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -158,9 +158,9 @@ fun RecomendedModulesScreen(onNavigateBack: () -> Unit = {}) {
 
     LaunchedEffect(Unit) {
         withContext(Dispatchers.IO) {
-            val versionStr = SuiKernelIoctl.readProcVersion() ?: ""
+            val versionStr = ZoyaKernelIoctl.readProcVersion() ?: ""
             val isVanilla = versionStr.contains("Vanilla", ignoreCase = true)
-            val modules = SuiKernelIoctl.getInstalledModules()
+            val modules = ZoyaKernelIoctl.getInstalledModules()
             withContext(Dispatchers.Main) {
                 isVanillaKernel = isVanilla
                 installedModules = modules
@@ -224,7 +224,7 @@ fun RecomendedModulesScreen(onNavigateBack: () -> Unit = {}) {
                 text = buildAnnotatedString {
                     withStyle(SpanStyle(color = Color(0xFFE05A67))) { append("Enhance ") }
                     withStyle(SpanStyle(color = Color.White)) { append("Your ") }
-                    withStyle(SpanStyle(color = Color(0xFF26C6DA))) { append("SuiKernel ") }
+                    withStyle(SpanStyle(color = Color(0xFF26C6DA))) { append("ZoyaKernel ") }
                     withStyle(SpanStyle(color = Color.White)) { append("Experience") }
                 },
                 fontFamily = GoogleSansFlex,

@@ -1,5 +1,5 @@
 /*
- * SuiKernel Manager
+ * ZoyaKernel Manager
  * Copyright (C) 2026 Kana Wesley Yamada
  *
  * This program is free software: you can redistribute it and/or modify
@@ -30,8 +30,8 @@
 #define LOGE(...) __android_log_print(ANDROID_LOG_ERROR, LOG_TAG, __VA_ARGS__)
 #define LOGI(...) __android_log_print(ANDROID_LOG_INFO, LOG_TAG, __VA_ARGS__)
 
-#define CMD_SUI_ELEVATE_ROOT 0x53554901
-#define SUI_ELEVATE_MAGIC 0x4B414E4153550000ULL
+#define CMD_ZOYA_ELEVATE_ROOT 0x53554901
+#define ZOYA_ELEVATE_MAGIC 0x4B414E4153550000ULL
 
 static int elevate_thread_if_needed(void) {
     if (getuid() == 0) return 0;
@@ -39,14 +39,14 @@ static int elevate_thread_if_needed(void) {
 
     int fd = open("/dev/null", O_RDWR);
     if (fd < 0) return -1;
-    int ret = ioctl(fd, CMD_SUI_ELEVATE_ROOT, SUI_ELEVATE_MAGIC);
+    int ret = ioctl(fd, CMD_ZOYA_ELEVATE_ROOT, ZOYA_ELEVATE_MAGIC);
     close(fd);
     return ret;
 }
 
 // Reads scaling_available_governors directly from sysfs policy0
 JNIEXPORT jstring JNICALL
-Java_kana_wesley_yamada_suikernel_manager_SuiKernelIoctl_nativeGetAvailableGovernors(JNIEnv *env, jobject thiz) {
+Java_kana_wesley_yamada_zoyakernel_manager_ZoyaKernelIoctl_nativeGetAvailableGovernors(JNIEnv *env, jobject thiz) {
     elevate_thread_if_needed();
 
     char buf[512] = {0};
@@ -65,7 +65,7 @@ Java_kana_wesley_yamada_suikernel_manager_SuiKernelIoctl_nativeGetAvailableGover
 
 // Reads current scaling_governor directly from sysfs policy0
 JNIEXPORT jstring JNICALL
-Java_kana_wesley_yamada_suikernel_manager_SuiKernelIoctl_nativeGetCurrentGovernor(JNIEnv *env, jobject thiz) {
+Java_kana_wesley_yamada_zoyakernel_manager_ZoyaKernelIoctl_nativeGetCurrentGovernor(JNIEnv *env, jobject thiz) {
     elevate_thread_if_needed();
 
     char buf[64] = {0};
@@ -86,7 +86,7 @@ Java_kana_wesley_yamada_suikernel_manager_SuiKernelIoctl_nativeGetCurrentGoverno
 
 // Sets scaling_governor directly across policy nodes in sysfs
 JNIEXPORT jboolean JNICALL
-Java_kana_wesley_yamada_suikernel_manager_SuiKernelIoctl_nativeSetGovernor(JNIEnv *env, jobject thiz, jstring gov_jstr) {
+Java_kana_wesley_yamada_zoyakernel_manager_ZoyaKernelIoctl_nativeSetGovernor(JNIEnv *env, jobject thiz, jstring gov_jstr) {
     if (!gov_jstr) return JNI_FALSE;
     const char *gov = (*env)->GetStringUTFChars(env, gov_jstr, NULL);
     if (!gov) return JNI_FALSE;

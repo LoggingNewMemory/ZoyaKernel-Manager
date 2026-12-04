@@ -1,5 +1,5 @@
 /*
- * SuiKernel Manager
+ * ZoyaKernel Manager
  * Copyright (C) 2026 Kana Wesley Yamada
  *
  * This program is free software: you can redistribute it and/or modify
@@ -16,7 +16,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-package kana.wesley.yamada.suikernel.manager
+package kana.wesley.yamada.zoyakernel.manager
 
 import android.content.Context
 import android.media.MediaScannerConnection
@@ -54,11 +54,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import kana.wesley.yamada.suikernel.manager.ui.theme.CardDark
-import kana.wesley.yamada.suikernel.manager.ui.theme.GoogleSansFlex
-import kana.wesley.yamada.suikernel.manager.ui.theme.PrimaryCyan
-import kana.wesley.yamada.suikernel.manager.ui.theme.TextPrimary
-import kana.wesley.yamada.suikernel.manager.ui.theme.TextSecondary
+import kana.wesley.yamada.zoyakernel.manager.ui.theme.CardDark
+import kana.wesley.yamada.zoyakernel.manager.ui.theme.GoogleSansFlex
+import kana.wesley.yamada.zoyakernel.manager.ui.theme.PrimaryCyan
+import kana.wesley.yamada.zoyakernel.manager.ui.theme.TextPrimary
+import kana.wesley.yamada.zoyakernel.manager.ui.theme.TextSecondary
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -72,10 +72,10 @@ fun interface BootEditorCallback {
     fun onLog(line: String)
 }
 
-object SuiKernelBootEditor {
+object ZoyaKernelBootEditor {
     init {
         try {
-            System.loadLibrary("suikernel_ioctl")
+            System.loadLibrary("zoyakernel_ioctl")
         } catch (e: Throwable) {
             e.printStackTrace()
         }
@@ -142,7 +142,7 @@ fun BootImageEditorScreen(onNavigateBack: () -> Unit = {}) {
     ): Int {
         return try {
             try {
-                SuiKernelIoctl.nativeElevateThread()
+                ZoyaKernelIoctl.nativeElevateThread()
             } catch (e: Throwable) {
                 // Ignore if JNI not loaded
             }
@@ -186,9 +186,9 @@ fun BootImageEditorScreen(onNavigateBack: () -> Unit = {}) {
             if (!outDir.exists()) {
                 outDir.mkdirs()
             }
-            val outFile = File(outDir, "SuiKernel_boot.img")
+            val outFile = File(outDir, "ZoyaKernel_boot.img")
 
-            val exitCode = SuiKernelBootEditor.nativePullBoot(outFile.absolutePath) { line ->
+            val exitCode = ZoyaKernelBootEditor.nativePullBoot(outFile.absolutePath) { line ->
                 coroutineScope.launch(Dispatchers.Main) {
                     consoleOutput = (consoleOutput ?: "") + line + "\n"
                 }
@@ -201,7 +201,7 @@ fun BootImageEditorScreen(onNavigateBack: () -> Unit = {}) {
             withContext(Dispatchers.Main) {
                 isOperating = false
                 if (exitCode == 0) {
-                    consoleOutput = (consoleOutput ?: "") + "\n--- Pull complete! Stored in Download/SuiKernel_boot.img ---"
+                    consoleOutput = (consoleOutput ?: "") + "\n--- Pull complete! Stored in Download/ZoyaKernel_boot.img ---"
                 } else {
                     consoleOutput = (consoleOutput ?: "") + "\n--- Pull failed with code $exitCode ---"
                 }
@@ -236,7 +236,7 @@ fun BootImageEditorScreen(onNavigateBack: () -> Unit = {}) {
                     return@launch
                 }
 
-                val exitCode = SuiKernelBootEditor.nativeFlashBoot(tempImg.absolutePath) { line ->
+                val exitCode = ZoyaKernelBootEditor.nativeFlashBoot(tempImg.absolutePath) { line ->
                     coroutineScope.launch(Dispatchers.Main) {
                         consoleOutput = (consoleOutput ?: "") + line + "\n"
                     }
@@ -549,7 +549,7 @@ fun BootImageEditorScreen(onNavigateBack: () -> Unit = {}) {
                 },
                 text = {
                     Text(
-                        text = "Dump active boot partition and save to:\n/sdcard/Download/SuiKernel_boot.img\n\nContinue?",
+                        text = "Dump active boot partition and save to:\n/sdcard/Download/ZoyaKernel_boot.img\n\nContinue?",
                         fontFamily = GoogleSansFlex,
                         fontWeight = FontWeight.Normal,
                         fontSize = 14.sp,
@@ -808,7 +808,7 @@ private fun BootConsoleOverlay(
             ExtendedFloatingActionButton(
                 onClick = {
                     scope.launch(Dispatchers.IO) {
-                        SuiKernelIoctl.runCommand("reboot")
+                        ZoyaKernelIoctl.runCommand("reboot")
                     }
                 },
                 icon = {

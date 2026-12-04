@@ -1,5 +1,5 @@
 /*
- * SuiKernel Manager
+ * ZoyaKernel Manager
  * Copyright (C) 2026 Kana Wesley Yamada
  *
  * This program is free software: you can redistribute it and/or modify
@@ -16,7 +16,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-package kana.wesley.yamada.suikernel.manager
+package kana.wesley.yamada.zoyakernel.manager
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -34,7 +34,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.ui.Modifier
 import androidx.compose.runtime.*
 import androidx.core.view.WindowCompat
-import kana.wesley.yamada.suikernel.manager.ui.theme.SuiKernelManagerTheme
+import kana.wesley.yamada.zoyakernel.manager.ui.theme.ZoyaKernelManagerTheme
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -50,14 +50,14 @@ class MainActivity : ComponentActivity() {
 
         // Warm up KanaSU root session & config cache in background
         Thread {
-            SuiKernelIoctl.isNativeRootSupported()
-            SuiKernelIoctl.readStorage()
+            ZoyaKernelIoctl.isNativeRootSupported()
+            ZoyaKernelIoctl.readStorage()
 
             try {
                 val rootWallpaper = java.io.File(cacheDir, "root_wallpaper")
                 if (rootWallpaper.exists() && !rootWallpaper.canWrite()) {
                     val myUid = android.os.Process.myUid()
-                    SuiKernelIoctl.runCommand("chown $myUid:$myUid ${rootWallpaper.absolutePath} || rm -f ${rootWallpaper.absolutePath}")
+                    ZoyaKernelIoctl.runCommand("chown $myUid:$myUid ${rootWallpaper.absolutePath} || rm -f ${rootWallpaper.absolutePath}")
                 }
             } catch (e: Throwable) {
                 // Ignore
@@ -65,7 +65,7 @@ class MainActivity : ComponentActivity() {
         }.start()
 
         setContent {
-            SuiKernelManagerTheme {
+            ZoyaKernelManagerTheme {
                 Surface(
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background
@@ -106,9 +106,9 @@ class MainActivity : ComponentActivity() {
                                 onNavigateToTerminal = { currentScreen = "Terminal" },
                                 onNavigateToBootImageEditor = { currentScreen = "BootImageEditor" }
                             )
-                            "Settings" -> SuiKernelSettingsScreen(onNavigateBack = { currentScreen = "Dashboard" })
+                            "Settings" -> ZoyaKernelSettingsScreen(onNavigateBack = { currentScreen = "Dashboard" })
                             "RecomendedModules" -> RecomendedModulesScreen(onNavigateBack = { currentScreen = "Dashboard" })
-                            "Terminal" -> SuiTerminalScreen(onNavigateBack = { currentScreen = "Dashboard" })
+                            "Terminal" -> ZoyaTerminalScreen(onNavigateBack = { currentScreen = "Dashboard" })
                             "BootImageEditor" -> BootImageEditorScreen(onNavigateBack = { currentScreen = "Dashboard" })
                         }
                     }

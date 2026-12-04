@@ -4,13 +4,13 @@ plugins {
 }
 
 android {
-    namespace = "kana.wesley.yamada.suikernel.manager"
+    namespace = "kana.wesley.yamada.zoyakernel.manager"
     compileSdk {
         version = release(37)
     }
 
     defaultConfig {
-        applicationId = "kana.wesley.yamada.suikernel.manager"
+        applicationId = "kana.wesley.yamada.zoyakernel.manager"
         minSdk = 29
         targetSdk = 37
         versionCode = 2

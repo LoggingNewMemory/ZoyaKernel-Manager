@@ -1,5 +1,5 @@
 /*
- * SuiKernel Manager
+ * ZoyaKernel Manager
  * Copyright (C) 2026 Kana Wesley Yamada
  *
  * This program is free software: you can redistribute it and/or modify
@@ -16,7 +16,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-package kana.wesley.yamada.suikernel.manager
+package kana.wesley.yamada.zoyakernel.manager
 
 import android.app.WallpaperManager
 import android.graphics.Bitmap
@@ -48,7 +48,7 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import kana.wesley.yamada.suikernel.manager.ui.theme.*
+import kana.wesley.yamada.zoyakernel.manager.ui.theme.*
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -57,8 +57,8 @@ import android.widget.Toast
 import androidx.compose.ui.draw.alpha
 
 enum class WallpaperMode {
-    SUISEI_1,
-    SUISEI_2,
+    ZOYA_1,
+    ZOYA_2,
     DEVICE
 }
 
@@ -123,7 +123,7 @@ fun DashboardScreen(
     var wallpaperMode by remember { mutableStateOf(getSavedWallpaperMode(context)) }
     val effectiveMode = when {
         wallpaperMode == WallpaperMode.DEVICE && wallpaperBitmap != null -> WallpaperMode.DEVICE
-        wallpaperMode == WallpaperMode.DEVICE && loadAttempted && wallpaperBitmap == null -> WallpaperMode.SUISEI_1
+        wallpaperMode == WallpaperMode.DEVICE && loadAttempted && wallpaperBitmap == null -> WallpaperMode.ZOYA_1
         wallpaperMode == WallpaperMode.DEVICE -> WallpaperMode.DEVICE
         else -> wallpaperMode
     }
@@ -159,7 +159,7 @@ fun DashboardScreen(
             var output: String? = null
             // 1. Direct native elevated read
             try {
-                output = SuiKernelIoctl.readProcVersion()?.trim()
+                output = ZoyaKernelIoctl.readProcVersion()?.trim()
             } catch (e: Exception) {
                 // Ignore
             }
@@ -167,7 +167,7 @@ fun DashboardScreen(
             // 2. Persistent root shell read
             if (output.isNullOrEmpty()) {
                 try {
-                    output = SuiKernelIoctl.runCommandWithOutput("cat /proc/version").firstOrNull()?.trim()
+                    output = ZoyaKernelIoctl.runCommandWithOutput("cat /proc/version").firstOrNull()?.trim()
                 } catch (e: Exception) {
                     // Ignore
                 }
@@ -194,13 +194,13 @@ fun DashboardScreen(
 
             if (hasRoot) {
                 try {
-                    supportedManagerVersion = SuiKernelIoctl.readManagerVersion()?.trim() ?: ""
+                    supportedManagerVersion = ZoyaKernelIoctl.readManagerVersion()?.trim() ?: ""
                 } catch (e: Exception) {
                     // Ignore
                 }
                 if (supportedManagerVersion.isEmpty()) {
                     try {
-                        supportedManagerVersion = SuiKernelIoctl.runCommandWithOutput("cat /proc/suikernel_manager_version 2>/dev/null").firstOrNull()?.trim() ?: ""
+                        supportedManagerVersion = ZoyaKernelIoctl.runCommandWithOutput("cat /proc/zoyakernel_manager_version 2>/dev/null").firstOrNull()?.trim() ?: ""
                     } catch (e: Exception) {
                         // Ignore
                     }
@@ -212,7 +212,7 @@ fun DashboardScreen(
             } else {
                 output.split(" ").firstOrNull() ?: ""
             }
-            val isSuiKernel = output.contains("SuiKernel", ignoreCase = true)
+            val isZoyaKernel = output.contains("ZoyaKernel", ignoreCase = true)
             val isKsuNext = output.contains("KernelSU-Next", ignoreCase = true)
             val isVanilla = output.contains("Vanilla", ignoreCase = true)
             val versionPrefix = if (realKernelString.isNotEmpty()) realKernelString.split("-")[0] else "Unknown"
@@ -223,11 +223,11 @@ fun DashboardScreen(
                 true
             }
 
-            val isOfficial = hasRoot && isSuiKernel && isKsuNext && isSupportedVersion
-            val isUnofficial = hasRoot && isSuiKernel && isVanilla && isSupportedVersion
+            val isOfficial = hasRoot && isZoyaKernel && isKsuNext && isSupportedVersion
+            val isUnofficial = hasRoot && isZoyaKernel && isVanilla && isSupportedVersion
             val rejectReason = when {
                 !hasRoot -> "No Root"
-                !isSuiKernel -> "Not SuiKernel"
+                !isZoyaKernel -> "Not ZoyaKernel"
                 !isKsuNext && !isVanilla -> "Unknown Variant"
                 !isSupportedVersion -> "Unsupported Version"
                 else -> ""
@@ -268,7 +268,7 @@ fun DashboardScreen(
                 val myUid = android.os.Process.myUid()
                 val cacheFile = java.io.File(context.cacheDir, "root_wallpaper")
                 val cmd = "cp /data/system/users/0/wallpaper ${cacheFile.absolutePath} && chown $myUid:$myUid ${cacheFile.absolutePath} && chmod 644 ${cacheFile.absolutePath}"
-                SuiKernelIoctl.runCommand(cmd)
+                ZoyaKernelIoctl.runCommand(cmd)
                 
                 if (cacheFile.exists() && cacheFile.length() > 0) {
                     val bitmap = android.graphics.BitmapFactory.decodeFile(cacheFile.absolutePath)
@@ -348,7 +348,7 @@ fun DashboardScreen(
                 modifier = Modifier.weight(1f, fill = false)
             ) {
                 Text(
-                    text = "SuiKernel Manager",
+                    text = "ZoyaKernel Manager",
                     fontFamily = GoogleSansFlex,
                     fontWeight = FontWeight.Medium,
                     fontSize = 24.sp,
@@ -407,7 +407,7 @@ fun DashboardScreen(
                         try {
                             val intent = android.content.Intent(
                                 android.content.Intent.ACTION_VIEW,
-                                android.net.Uri.parse("https://github.com/LoggingNewMemory/SuiKernel-Manager")
+                                android.net.Uri.parse("https://github.com/LoggingNewMemory/ZoyaKernel-Manager")
                             )
                             context.startActivity(intent)
                         } catch (e: Exception) {
@@ -478,7 +478,7 @@ fun DashboardScreen(
                     }
                 }
 
-                // SuiKernel IS Card
+                // ZoyaKernel IS Card
                 Card(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -490,7 +490,7 @@ fun DashboardScreen(
                         modifier = Modifier.padding(12.dp)
                     ) {
                         Text(
-                            text = "SuiKernel IS",
+                            text = "ZoyaKernel IS",
                             fontFamily = HarmonyOS,
                             fontSize = 14.sp,
                             color = TextPrimary
@@ -522,9 +522,9 @@ fun DashboardScreen(
             Card(
                 onClick = {
                     val nextMode = when (effectiveMode) {
-                        WallpaperMode.SUISEI_1 -> WallpaperMode.SUISEI_2
-                        WallpaperMode.SUISEI_2 -> if (wallpaperBitmap != null) WallpaperMode.DEVICE else WallpaperMode.SUISEI_1
-                        WallpaperMode.DEVICE -> WallpaperMode.SUISEI_1
+                        WallpaperMode.ZOYA_1 -> WallpaperMode.ZOYA_2
+                        WallpaperMode.ZOYA_2 -> if (wallpaperBitmap != null) WallpaperMode.DEVICE else WallpaperMode.ZOYA_1
+                        WallpaperMode.DEVICE -> WallpaperMode.ZOYA_1
                     }
                     wallpaperMode = nextMode
                     saveWallpaperMode(context, nextMode)
@@ -546,20 +546,20 @@ fun DashboardScreen(
                         label = "WallpaperCrossfade"
                     ) { mode ->
                         when (mode) {
-                            WallpaperMode.SUISEI_1 -> {
+                            WallpaperMode.ZOYA_1 -> {
                                 Image(
-                                    painter = painterResource(id = R.drawable.suisei_1),
-                                    contentDescription = "Suisei 1",
+                                    painter = painterResource(id = R.drawable.zoya_1),
+                                    contentDescription = "Zoya 1",
                                     contentScale = ContentScale.Crop,
                                     modifier = Modifier
                                         .fillMaxSize()
                                         .clip(RoundedCornerShape(8.dp))
                                 )
                             }
-                            WallpaperMode.SUISEI_2 -> {
+                            WallpaperMode.ZOYA_2 -> {
                                 Image(
-                                    painter = painterResource(id = R.drawable.suisei_2),
-                                    contentDescription = "Suisei 2",
+                                    painter = painterResource(id = R.drawable.zoya_2),
+                                    contentDescription = "Zoya 2",
                                     contentScale = ContentScale.Crop,
                                     modifier = Modifier
                                         .fillMaxSize()
@@ -643,7 +643,7 @@ fun DashboardScreen(
                                 }
                                 append(" Your ")
                                 withStyle(style = SpanStyle(color = PrimaryCyan)) {
-                                    append("SuiKernel")
+                                    append("ZoyaKernel")
                                 }
                                 append(" Experience")
                             },
@@ -664,7 +664,7 @@ fun DashboardScreen(
 
             Spacer(modifier = Modifier.height(12.dp))
 
-            // SuiKernel Settings
+            // ZoyaKernel Settings
             Card(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -678,7 +678,7 @@ fun DashboardScreen(
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = "SuiKernel Settings",
+                            text = "ZoyaKernel Settings",
                             fontFamily = GoogleSansFlex,
                             fontWeight = FontWeight.Medium,
                             fontSize = 16.sp,
@@ -691,7 +691,7 @@ fun DashboardScreen(
                                 }
                                 append(" ")
                                 withStyle(style = SpanStyle(color = PrimaryCyan)) {
-                                    append("SuiKernel")
+                                    append("ZoyaKernel")
                                 }
                                 append(" Built-In Driver")
                             },
@@ -852,10 +852,10 @@ fun DashboardScreen(
 
                     Text(
                         text = when (rejectReason) {
-                            "Not SuiKernel" -> "SuiKernel manager only works with SuiKernel! Why you think SuiKernel Manager can work with other kernels?!"
-                            "No Root" -> "You think you use the SuiKernel that already supports SuiKernel Manager huh? Nah it's not. Get out"
-                            "Unsupported Version" -> "This SuiKernel Manager can't work with this SuiKernel version! Please downgrade / upgrade to the supported SuiKernel Manager"
-                            else -> "This device does not meet the requirements to access SuiKernel modules and settings."
+                            "Not ZoyaKernel" -> "ZoyaKernel manager only works with ZoyaKernel! Why you think ZoyaKernel Manager can work with other kernels?!"
+                            "No Root" -> "You think you use the ZoyaKernel that already supports ZoyaKernel Manager huh? Nah it's not. Get out"
+                            "Unsupported Version" -> "This ZoyaKernel Manager can't work with this ZoyaKernel version! Please downgrade / upgrade to the supported ZoyaKernel Manager"
+                            else -> "This device does not meet the requirements to access ZoyaKernel modules and settings."
                         },
                         fontFamily = GoogleSansFlex,
                         fontWeight = FontWeight.Normal,
@@ -872,9 +872,9 @@ fun DashboardScreen(
 }
 
 fun checkRootAccess(): Boolean {
-    // 1. Check native root escalation directly from SuiKernel
+    // 1. Check native root escalation directly from ZoyaKernel
     try {
-        if (SuiKernelIoctl.isNativeRootSupported()) {
+        if (ZoyaKernelIoctl.isNativeRootSupported()) {
             return true
         }
     } catch (e: Throwable) {
@@ -883,7 +883,7 @@ fun checkRootAccess(): Boolean {
 
     // 2. Fallback to shell id with strict timeout
     return try {
-        val lines = SuiKernelIoctl.runCommandWithOutput("id")
+        val lines = ZoyaKernelIoctl.runCommandWithOutput("id")
         lines.any { it.contains("uid=0(root)") }
     } catch (e: Throwable) {
         false

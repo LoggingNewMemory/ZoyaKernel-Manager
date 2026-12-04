@@ -1,7 +1,7 @@
-# SuiKernel Manager: Stealth Customization Design
+# ZoyaKernel Manager: Stealth Customization Design
 
 ## 1. Objective
-Provide real-time customization of SuiKernel's Yamada drivers for the SuiKernel Manager app, **without** exposing any trackable `sysfs` or `procfs` nodes that anti-cheats (e.g., Vanguard, Tencent) or banking apps can flag.
+Provide real-time customization of ZoyaKernel's Yamada drivers for the ZoyaKernel Manager app, **without** exposing any trackable `sysfs` or `procfs` nodes that anti-cheats (e.g., Vanguard, Tencent) or banking apps can flag.
 
 ## 2. Side-by-Side Architecture: The Ecosystem
 The device will utilize two distinct managers working in harmony:
@@ -11,7 +11,7 @@ The device will utilize two distinct managers working in harmony:
    - Manages the root whitelist for the entire device.
    - Remains 100% stock, allowing easy updates from upstream.
 
-2. **The Root Consumer (SuiKernel Manager):**
+2. **The Root Consumer (ZoyaKernel Manager):**
    - A dedicated Kotlin app focused purely on tuning the custom Yamada kernel drivers.
    - Requests root privileges from KSUN Manager.
    - Once granted root (running as UID 0), it communicates with the kernel via the Stealth IOCTL.
@@ -22,8 +22,8 @@ Currently, half of the Yamada drivers use `module_param()`, which exposes highly
 **The proposed kernel solution:**
 1. We strip all `module_param()` declarations from the drivers.
 2. We inject a hidden `ioctl` listener into the Linux kernel's standard `/dev/null` driver (`drivers/char/mem.c`).
-3. Inside this listener, we add a strict security check: `if (!capable(CAP_SYS_ADMIN)) return -EPERM;`. This ensures only Root apps (like SuiKernel Manager, after KSUN grants it root) can trigger it.
-4. The SuiKernel Manager app opens `/dev/null` and sends specific "magic" IOCTL commands to flip booleans or set integers in kernel memory instantly.
+3. Inside this listener, we add a strict security check: `if (!capable(CAP_SYS_ADMIN)) return -EPERM;`. This ensures only Root apps (like ZoyaKernel Manager, after KSUN grants it root) can trigger it.
+4. The ZoyaKernel Manager app opens `/dev/null` and sends specific "magic" IOCTL commands to flip booleans or set integers in kernel memory instantly.
 
 **Why this is perfectly stealthy:**
 * `/dev/null` is a universal, highly trusted file on every operating system.
@@ -58,7 +58,7 @@ To avoid UI clutter and prevent users from accidentally breaking their devices, 
 2. **`drivers/char/mem.c`**: Add `.unlocked_ioctl` to `null_fops`. Write the switch statement that catches our Magic IOCTLs, verifies root, and updates the variables.
 3. **Driver Cleanup**: Go through every `.c` file in `drivers/Yamada/`, remove `module_param()`, remove `static` keywords from the target variables, and adapt hardcoded `#define`s (like `SPARXIE_SWAPPINESS`) into global `int` variables.
 
-## 6. SuiKernel Manager App Usage (Kotlin)
+## 6. ZoyaKernel Manager App Usage (Kotlin)
 Because KSUN elevates the app's privileges directly, no C/C++ JNI is required. Android's built-in `Os.ioctlInt` can be used natively:
 
 ```kotlin
@@ -92,7 +92,7 @@ fun applyYamadaTouchBoostPreset(preset: String) {
         e.printStackTrace()
     }
 }
-```### 7. SuiKernel IOCTL
+```### 7. ZoyaKernel IOCTL
 
 ```c
 #define CMD_ANYA_THERMAL                 0x392C8989

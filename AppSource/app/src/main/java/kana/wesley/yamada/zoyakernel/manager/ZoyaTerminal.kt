@@ -1,5 +1,5 @@
 /*
- * SuiKernel Manager
+ * ZoyaKernel Manager
  * Copyright (C) 2026 Kana Wesley Yamada
  *
  * This program is free software: you can redistribute it and/or modify
@@ -16,7 +16,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-package kana.wesley.yamada.suikernel.manager
+package kana.wesley.yamada.zoyakernel.manager
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
@@ -44,14 +44,14 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import kana.wesley.yamada.suikernel.manager.ui.theme.CardDark
-import kana.wesley.yamada.suikernel.manager.ui.theme.GoogleSansFlex
+import kana.wesley.yamada.zoyakernel.manager.ui.theme.CardDark
+import kana.wesley.yamada.zoyakernel.manager.ui.theme.GoogleSansFlex
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 @Composable
-fun SuiTerminalScreen(onNavigateBack: () -> Unit = {}) {
+fun ZoyaTerminalScreen(onNavigateBack: () -> Unit = {}) {
     BackHandler(onBack = onNavigateBack)
 
     val coroutineScope = rememberCoroutineScope()
@@ -59,7 +59,7 @@ fun SuiTerminalScreen(onNavigateBack: () -> Unit = {}) {
     var terminalLogs by remember {
         mutableStateOf(
             listOf(
-                "SuiKernel Terminal Emulator [Root Shell]",
+                "ZoyaKernel Terminal Emulator [Root Shell]",
                 "Type commands below or use quick action chips.",
                 "---"
             )
@@ -84,7 +84,7 @@ fun SuiTerminalScreen(onNavigateBack: () -> Unit = {}) {
 
             coroutineScope.launch(Dispatchers.IO) {
                 try {
-                    val result = SuiKernelIoctl.runTerminalCommand(trimmed)
+                    val result = ZoyaKernelIoctl.runTerminalCommand(trimmed)
                     withContext(Dispatchers.Main) {
                         terminalLogs = terminalLogs + result
                         isRunning = false
@@ -128,7 +128,7 @@ fun SuiTerminalScreen(onNavigateBack: () -> Unit = {}) {
                 .horizontalScroll(rememberScrollState()),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            val quickCmds = listOf("id", "uname -a", "ls -la /data/SuiKernel", "cat /proc/version", "clear")
+            val quickCmds = listOf("id", "uname -a", "ls -la /data/ZoyaKernel", "cat /proc/version", "clear")
             quickCmds.forEach { cmd ->
                 SuggestionChip(
                     onClick = { execute(cmd) },

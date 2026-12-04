@@ -1,5 +1,5 @@
 /*
- * SuiKernel Manager
+ * ZoyaKernel Manager
  * Copyright (C) 2026 Kana Wesley Yamada
  *
  * This program is free software: you can redistribute it and/or modify
@@ -16,7 +16,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-package kana.wesley.yamada.suikernel.manager.ui.theme
+package kana.wesley.yamada.zoyakernel.manager.ui.theme
 
 import android.app.Activity
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -38,7 +38,7 @@ private val DarkColorScheme = darkColorScheme(
 )
 
 @Composable
-fun SuiKernelManagerTheme(
+fun ZoyaKernelManagerTheme(
     content: @Composable () -> Unit
 ) {
     val colorScheme = DarkColorScheme

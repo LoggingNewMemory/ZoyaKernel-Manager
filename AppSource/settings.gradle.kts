@@ -22,5 +22,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "SuiKernel Manager"
+rootProject.name = "ZoyaKernel Manager"
 include(":app")

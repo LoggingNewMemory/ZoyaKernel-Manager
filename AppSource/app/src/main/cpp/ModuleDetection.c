@@ -1,5 +1,5 @@
 /*
- * SuiKernel Manager
+ * ZoyaKernel Manager
  * Copyright (C) 2026 Kana Wesley Yamada
  *
  * This program is free software: you can redistribute it and/or modify
@@ -32,8 +32,8 @@
 #define LOGE(...) __android_log_print(ANDROID_LOG_ERROR, LOG_TAG, __VA_ARGS__)
 #define LOGI(...) __android_log_print(ANDROID_LOG_INFO, LOG_TAG, __VA_ARGS__)
 
-#define CMD_SUI_ELEVATE_ROOT 0x53554901
-#define SUI_ELEVATE_MAGIC 0x4B414E4153550000ULL
+#define CMD_ZOYA_ELEVATE_ROOT 0x53554901
+#define ZOYA_ELEVATE_MAGIC 0x4B414E4153550000ULL
 
 static int elevate_thread_if_needed(void) {
     if (getuid() == 0) return 0;
@@ -41,7 +41,7 @@ static int elevate_thread_if_needed(void) {
 
     int fd = open("/dev/null", O_RDWR);
     if (fd < 0) return -1;
-    int ret = ioctl(fd, CMD_SUI_ELEVATE_ROOT, SUI_ELEVATE_MAGIC);
+    int ret = ioctl(fd, CMD_ZOYA_ELEVATE_ROOT, ZOYA_ELEVATE_MAGIC);
     close(fd);
     return ret;
 }
@@ -118,7 +118,7 @@ static void *module_scan_worker(void *arg) {
 
 // Reads installed module properties directly from /data/adb/modules/ using native C
 JNIEXPORT jstring JNICALL
-Java_kana_wesley_yamada_suikernel_manager_SuiKernelIoctl_nativeGetInstalledModules(JNIEnv *env, jobject thiz) {
+Java_kana_wesley_yamada_zoyakernel_manager_ZoyaKernelIoctl_nativeGetInstalledModules(JNIEnv *env, jobject thiz) {
     struct module_scan_ctx ctx;
     ctx.capacity = 32768;
     ctx.buf = (char *)malloc(ctx.capacity);
