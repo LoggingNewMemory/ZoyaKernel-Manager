@@ -146,7 +146,7 @@ fun ZoyaTerminalScreen(onNavigateBack: () -> Unit = {}) {
                     ),
                     border = SuggestionChipDefaults.suggestionChipBorder(
                         enabled = true,
-                        borderColor = Color(0xFF30363D)
+                        borderColor = Color(0xFF3D342C)
                     )
                 )
             }
@@ -159,8 +159,8 @@ fun ZoyaTerminalScreen(onNavigateBack: () -> Unit = {}) {
             modifier = Modifier
                 .weight(1f)
                 .fillMaxWidth()
-                .background(Color(0xFF0D1117), RoundedCornerShape(12.dp))
-                .border(1.dp, Color(0xFF30363D), RoundedCornerShape(12.dp))
+                .background(Color(0xFF120F0D), RoundedCornerShape(12.dp))
+                .border(1.dp, Color(0xFF3D342C), RoundedCornerShape(12.dp))
                 .padding(16.dp)
         ) {
             LazyColumn(
@@ -174,7 +174,7 @@ fun ZoyaTerminalScreen(onNavigateBack: () -> Unit = {}) {
                         fontFamily = FontFamily.Monospace,
                         fontWeight = if (isCmd) FontWeight.Medium else FontWeight.Normal,
                         fontSize = 13.sp,
-                        color = if (isCmd) Color(0xFF58A6FF) else Color(0xFFE6EDF3),
+                        color = if (isCmd) Color(0xFFD4A373) else Color(0xFFE6EDF3),
                         modifier = Modifier.padding(vertical = 2.dp)
                     )
                 }
@@ -186,7 +186,7 @@ fun ZoyaTerminalScreen(onNavigateBack: () -> Unit = {}) {
                         ) {
                             CircularProgressIndicator(
                                 modifier = Modifier.size(14.dp),
-                                color = Color(0xFF56D364),
+                                color = Color(0xFF9FB878),
                                 strokeWidth = 2.dp
                             )
                             Spacer(modifier = Modifier.width(8.dp))
@@ -246,8 +246,8 @@ fun ZoyaTerminalScreen(onNavigateBack: () -> Unit = {}) {
                     color = Color.White
                 ),
                 colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = Color(0xFF58A6FF),
-                    unfocusedBorderColor = Color(0xFF30363D),
+                    focusedBorderColor = Color(0xFFD4A373),
+                    unfocusedBorderColor = Color(0xFF3D342C),
                     focusedContainerColor = CardDark,
                     unfocusedContainerColor = CardDark
                 ),
@@ -275,8 +275,8 @@ fun ZoyaTerminalScreen(onNavigateBack: () -> Unit = {}) {
                 onClick = { execute(commandInput) },
                 enabled = commandInput.isNotBlank() && !isRunning,
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = Color(0xFF238636),
-                    disabledContainerColor = Color(0xFF21262D)
+                    containerColor = Color(0xFF7B6B43),
+                    disabledContainerColor = Color(0xFF2C251F)
                 ),
                 shape = RoundedCornerShape(10.dp),
                 contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp)

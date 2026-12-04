@@ -54,9 +54,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kana.wesley.yamada.zoyakernel.manager.ui.theme.BackgroundDark
 import kana.wesley.yamada.zoyakernel.manager.ui.theme.CardDark
 import kana.wesley.yamada.zoyakernel.manager.ui.theme.GoogleSansFlex
-import kana.wesley.yamada.zoyakernel.manager.ui.theme.PrimaryCyan
+import kana.wesley.yamada.zoyakernel.manager.ui.theme.PrimaryAccent
+import kana.wesley.yamada.zoyakernel.manager.ui.theme.AccentSand
+import kana.wesley.yamada.zoyakernel.manager.ui.theme.AccentOlive
+import kana.wesley.yamada.zoyakernel.manager.ui.theme.ContainerDark
+import kana.wesley.yamada.zoyakernel.manager.ui.theme.SurfaceElevated
 import kana.wesley.yamada.zoyakernel.manager.ui.theme.TextPrimary
 import kana.wesley.yamada.zoyakernel.manager.ui.theme.TextSecondary
 import kotlinx.coroutines.Dispatchers
@@ -383,14 +388,14 @@ fun BootImageEditorScreen(onNavigateBack: () -> Unit = {}) {
 
                 Text(
                     text = buildAnnotatedString {
-                        withStyle(SpanStyle(color = Color(0xFF26C6DA))) {
+                        withStyle(SpanStyle(color = AccentSand)) {
                             append("Pull and Flash")
                         }
                         append(" Boot Partition ")
                         withStyle(SpanStyle(color = Color(0xFFE05A67))) {
                             append("/")
                         }
-                        withStyle(SpanStyle(color = Color(0xFFA1D477))) {
+                        withStyle(SpanStyle(color = AccentOlive)) {
                             append("/ Anykernel Flasher")
                         }
                     },
@@ -487,7 +492,7 @@ fun BootImageEditorScreen(onNavigateBack: () -> Unit = {}) {
 
             // Horizontal Divider
             HorizontalDivider(
-                color = Color(0xFF383E44),
+                color = SurfaceElevated,
                 thickness = 1.dp,
                 modifier = Modifier.fillMaxWidth()
             )
@@ -562,7 +567,7 @@ fun BootImageEditorScreen(onNavigateBack: () -> Unit = {}) {
                             showPullConfirmDialog = false
                             startPullBoot()
                         },
-                        colors = ButtonDefaults.buttonColors(containerColor = PrimaryCyan)
+                        colors = ButtonDefaults.buttonColors(containerColor = PrimaryAccent)
                     ) {
                         Text("Pull", fontFamily = GoogleSansFlex, fontWeight = FontWeight.Medium, color = Color.White)
                     }
@@ -661,7 +666,7 @@ fun BootImageEditorScreen(onNavigateBack: () -> Unit = {}) {
                                 startFlashAnyKernel(uri)
                             }
                         },
-                        colors = ButtonDefaults.buttonColors(containerColor = PrimaryCyan)
+                        colors = ButtonDefaults.buttonColors(containerColor = PrimaryAccent)
                     ) {
                         Text("Flash", fontFamily = GoogleSansFlex, fontWeight = FontWeight.Medium, color = Color.White)
                     }
@@ -730,7 +735,7 @@ private fun BootConsoleOverlay(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color(0xFF101214))
+            .background(Color(0xFF120F0D))
             .statusBarsPadding()
             .navigationBarsPadding()
             .padding(16.dp)
@@ -745,7 +750,7 @@ private fun BootConsoleOverlay(
                         modifier = Modifier
                             .size(10.dp)
                             .clip(CircleShape)
-                            .background(Color(0xFF26C6DA))
+                            .background(AccentSand)
                             .alpha(pulseAlpha)
                     )
                     Spacer(modifier = Modifier.width(10.dp))
@@ -783,7 +788,7 @@ private fun BootConsoleOverlay(
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .background(Color(0xFF191B1C), RoundedCornerShape(8.dp))
+                    .background(BackgroundDark, RoundedCornerShape(8.dp))
                     .padding(12.dp)
                     .verticalScroll(scrollState)
             ) {
@@ -826,7 +831,7 @@ private fun BootConsoleOverlay(
                         color = Color.White
                     )
                 },
-                containerColor = PrimaryCyan,
+                containerColor = PrimaryAccent,
                 contentColor = Color.White
             )
         }

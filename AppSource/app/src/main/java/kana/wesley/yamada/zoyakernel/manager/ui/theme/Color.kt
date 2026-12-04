@@ -20,10 +20,14 @@ package kana.wesley.yamada.zoyakernel.manager.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-val BackgroundDark = Color(0xFF191B1C)
-val CardDark = Color(0xFF262A2E)
-val PrimaryCyan = Color(0xFF009AA6)
-val TextPrimary = Color(0xFFFFFFFF)
-val TextSecondary = Color(0xFFB0B3B8)
-val AccentRed = Color(0xFFE53935)
-val PillBackground = Color(0xFF1E2124)
+val BackgroundDark = Color(0xFF161311)
+val CardDark = Color(0xFF241F1B)
+val PrimaryAccent = Color(0xFFB5895D)
+val AccentSand = Color(0xFFD4A373)
+val SurfaceElevated = Color(0xFF362E27)
+val ContainerDark = Color(0xFF2C251F)
+val AccentOlive = Color(0xFF9FB878)
+val TextPrimary = Color(0xFFF3EFEA)
+val TextSecondary = Color(0xFFB5ABA0)
+val AccentRed = Color(0xFFD96B52)
+val PillBackground = Color(0xFF1D1916)

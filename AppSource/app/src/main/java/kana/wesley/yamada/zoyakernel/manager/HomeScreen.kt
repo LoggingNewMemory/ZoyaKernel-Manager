@@ -444,7 +444,7 @@ fun DashboardScreen(
                         .fillMaxWidth()
                         .weight(1f),
                     shape = RoundedCornerShape(12.dp),
-                    colors = CardDefaults.cardColors(containerColor = Color(0xFF373F45))
+                    colors = CardDefaults.cardColors(containerColor = SurfaceElevated)
                 ) {
                     Column(
                         modifier = Modifier.padding(12.dp)
@@ -484,7 +484,7 @@ fun DashboardScreen(
                         .fillMaxWidth()
                         .weight(1f),
                     shape = RoundedCornerShape(12.dp),
-                    colors = CardDefaults.cardColors(containerColor = Color(0xFF1C2830))
+                    colors = CardDefaults.cardColors(containerColor = ContainerDark)
                 ) {
                     Column(
                         modifier = Modifier.padding(12.dp)
@@ -533,7 +533,7 @@ fun DashboardScreen(
                     .weight(1f)
                     .fillMaxHeight(),
                 shape = RoundedCornerShape(12.dp),
-                colors = CardDefaults.cardColors(containerColor = Color(0xFF34404A))
+                colors = CardDefaults.cardColors(containerColor = SurfaceElevated)
             ) {
                 Box(
                     modifier = Modifier
@@ -581,7 +581,7 @@ fun DashboardScreen(
                                         modifier = Modifier
                                             .fillMaxSize()
                                             .clip(RoundedCornerShape(8.dp))
-                                            .background(Color(0xFF3B4045))
+                                            .background(SurfaceElevated)
                                     )
                                 }
                             }
@@ -603,7 +603,7 @@ fun DashboardScreen(
                 .fillMaxWidth()
                 .height(48.dp),
             shape = RoundedCornerShape(12.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = PrimaryCyan)
+            colors = ButtonDefaults.buttonColors(containerColor = PrimaryAccent)
         ) {
             Text(
                 text = "すいちゃんは今日もかわいい！",
@@ -642,7 +642,7 @@ fun DashboardScreen(
                                     append("Enhance")
                                 }
                                 append(" Your ")
-                                withStyle(style = SpanStyle(color = PrimaryCyan)) {
+                                withStyle(style = SpanStyle(color = PrimaryAccent)) {
                                     append("ZoyaKernel")
                                 }
                                 append(" Experience")
@@ -690,7 +690,7 @@ fun DashboardScreen(
                                     append("Customize")
                                 }
                                 append(" ")
-                                withStyle(style = SpanStyle(color = PrimaryCyan)) {
+                                withStyle(style = SpanStyle(color = PrimaryAccent)) {
                                     append("ZoyaKernel")
                                 }
                                 append(" Built-In Driver")
@@ -735,7 +735,7 @@ fun DashboardScreen(
                         Text(
                             text = buildAnnotatedString {
                                 append("This added because ")
-                                withStyle(SpanStyle(color = Color(0xFF26C6DA))) {
+                                withStyle(SpanStyle(color = AccentSand)) {
                                     append("The Dev ")
                                 }
                                 append("needs to ")
@@ -782,14 +782,14 @@ fun DashboardScreen(
                         )
                         Text(
                             text = buildAnnotatedString {
-                                withStyle(SpanStyle(color = Color(0xFF26C6DA))) {
+                                withStyle(SpanStyle(color = AccentSand)) {
                                     append("Pull and Flash")
                                 }
                                 append(" Boot Partition ")
                                 withStyle(SpanStyle(color = Color(0xFFE05A67))) {
                                     append("/")
                                 }
-                                withStyle(SpanStyle(color = Color(0xFFA1D477))) {
+                                withStyle(SpanStyle(color = AccentOlive)) {
                                     append("/ Anykernel Flasher")
                                 }
                             },

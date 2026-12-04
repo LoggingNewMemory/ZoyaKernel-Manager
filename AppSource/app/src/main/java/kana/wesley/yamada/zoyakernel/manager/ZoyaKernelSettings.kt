@@ -150,9 +150,9 @@ fun ZoyaKernelSettingsScreen(onNavigateBack: () -> Unit = {}) {
                         Text(
                             text = buildAnnotatedString {
                                 withStyle(SpanStyle(color = Color(0xFFE05A67))) { append("Customize ") }
-                                withStyle(SpanStyle(color = Color(0xFF26C6DA))) { append("ZoyaKernel ") }
+                                withStyle(SpanStyle(color = AccentSand)) { append("ZoyaKernel ") }
                                 withStyle(SpanStyle(color = Color.White)) { append("Built-In ") }
-                                withStyle(SpanStyle(color = Color(0xFFA1D477))) { append("Driver") }
+                                withStyle(SpanStyle(color = AccentOlive)) { append("Driver") }
                             },
                             fontFamily = GoogleSansFlex,
                             fontWeight = FontWeight.Light,
@@ -241,7 +241,7 @@ fun ZoyaKernelSettingsScreen(onNavigateBack: () -> Unit = {}) {
                                 modifier = Modifier.fillMaxWidth().height(48.dp),
                                 shape = RoundedCornerShape(8.dp),
                                 colors = ButtonDefaults.buttonColors(
-                                    containerColor = if (performanceMode == "Balanced") Color(0xFF00ACC1) else Color(0xFF1C2830)
+                                    containerColor = if (performanceMode == "Balanced") PrimaryAccent else ContainerDark
                                 )
                             ) {
                                 Text(
@@ -269,7 +269,7 @@ fun ZoyaKernelSettingsScreen(onNavigateBack: () -> Unit = {}) {
                                 modifier = Modifier.fillMaxWidth().height(48.dp),
                                 shape = RoundedCornerShape(8.dp),
                                 colors = ButtonDefaults.buttonColors(
-                                    containerColor = if (performanceMode == "Gaming") Color(0xFFE05A67) else Color(0xFF1C2830)
+                                    containerColor = if (performanceMode == "Gaming") Color(0xFFE05A67) else ContainerDark
                                 )
                             ) {
                                 Text(
@@ -468,7 +468,7 @@ fun ZoyaKernelSettingsScreen(onNavigateBack: () -> Unit = {}) {
                                 valueRange = 10f..100f,
                                 colors = SliderDefaults.colors(
                                     thumbColor = Color.White,
-                                    activeTrackColor = Color(0xFF00ACC1),
+                                    activeTrackColor = PrimaryAccent,
                                     inactiveTrackColor = Color.DarkGray
                                 )
                             )
@@ -538,7 +538,7 @@ fun ZoyaKernelSettingsScreen(onNavigateBack: () -> Unit = {}) {
                                     modifier = Modifier.fillMaxWidth().height(48.dp),
                                     shape = RoundedCornerShape(8.dp),
                                     colors = ButtonDefaults.buttonColors(
-                                        containerColor = if (isSelected) Color(0xFF00ACC1) else Color(0xFF1C2830)
+                                        containerColor = if (isSelected) PrimaryAccent else ContainerDark
                                     )
                                 ) {
                                     Text(
@@ -601,7 +601,7 @@ fun SettingToggleItem(
             onCheckedChange = onCheckedChange,
             colors = SwitchDefaults.colors(
                 checkedThumbColor = Color.White,
-                checkedTrackColor = Color(0xFF00ACC1),
+                checkedTrackColor = PrimaryAccent,
                 uncheckedThumbColor = Color.LightGray,
                 uncheckedTrackColor = Color.DarkGray
             )

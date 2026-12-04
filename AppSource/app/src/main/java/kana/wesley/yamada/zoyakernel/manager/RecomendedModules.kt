@@ -224,7 +224,7 @@ fun RecomendedModulesScreen(onNavigateBack: () -> Unit = {}) {
                 text = buildAnnotatedString {
                     withStyle(SpanStyle(color = Color(0xFFE05A67))) { append("Enhance ") }
                     withStyle(SpanStyle(color = Color.White)) { append("Your ") }
-                    withStyle(SpanStyle(color = Color(0xFF26C6DA))) { append("ZoyaKernel ") }
+                    withStyle(SpanStyle(color = AccentSand)) { append("ZoyaKernel ") }
                     withStyle(SpanStyle(color = Color.White)) { append("Experience") }
                 },
                 fontFamily = GoogleSansFlex,
@@ -320,7 +320,7 @@ fun ModuleRowItem(
                         fontFamily = GoogleSansFlex,
                         fontWeight = FontWeight.Medium,
                         fontSize = 12.sp,
-                        color = Color(0xFFA1D477)
+                        color = AccentOlive
                     )
                     if (installedInfo?.enabled == false) {
                         Text(
