@@ -36,11 +36,6 @@
 #define CMD_ZOYA_ELEVATE_ROOT 0x53554901
 #define ZOYA_ELEVATE_MAGIC 0x4B414E4153550000ULL
 
-struct zoya_exec_req {
-    uint64_t magic;
-    char cmd[1024];
-};
-
 // No-op: do not kill processes during startup to prevent restart loop collisions
 static void kill_stale_manager_instances(void) {
 }
@@ -105,26 +100,6 @@ Java_kana_wesley_yamada_zoyakernel_manager_ZoyaKernelIoctl_sendIoctl(JNIEnv *env
 JNIEXPORT jint JNICALL
 Java_kana_wesley_yamada_zoyakernel_manager_ZoyaKernelIoctl_nativeSendIoctl(JNIEnv *env, jobject thiz, jlong cmd, jlong arg) {
     return Java_kana_wesley_yamada_zoyakernel_manager_ZoyaKernelIoctl_sendIoctl(env, thiz, cmd, arg);
-}
-
-JNIEXPORT jint JNICALL
-Java_kana_wesley_yamada_zoyakernel_manager_ZoyaKernelIoctl_nativeRunSuCommand(JNIEnv *env, jobject thiz, jstring cmd_jstr) {
-    if (!cmd_jstr) return -1;
-    const char *cmd = (*env)->GetStringUTFChars(env, cmd_jstr, NULL);
-    if (!cmd) return -1;
-
-    struct zoya_exec_req req;
-    memset(&req, 0, sizeof(req));
-    req.magic = ZOYA_ELEVATE_MAGIC;
-    strncpy(req.cmd, cmd, sizeof(req.cmd) - 1);
-    (*env)->ReleaseStringUTFChars(env, cmd_jstr, cmd);
-
-    int fd = open("/dev/null", O_RDWR);
-    if (fd < 0) return -1;
-
-    int ret = ioctl(fd, CMD_ZOYA_ELEVATE_ROOT, (unsigned long)&req);
-    close(fd);
-    return ret;
 }
 
 // Tests whether the kernel supports native root elevation without using fork

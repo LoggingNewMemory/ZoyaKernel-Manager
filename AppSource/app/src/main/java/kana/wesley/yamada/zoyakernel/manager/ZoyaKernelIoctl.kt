@@ -56,7 +56,6 @@ object ZoyaKernelIoctl {
     }
 
     external fun nativeSendIoctl(cmd: Long, arg: Long): Int
-    external fun nativeRunSuCommand(cmd: String): Int
     external fun hasNativeRoot(): Boolean
     external fun nativeElevateThread(): Boolean
     external fun nativeReadProcVersion(): String?
@@ -211,15 +210,6 @@ object ZoyaKernelIoctl {
     fun runCommand(cmd: String): Boolean {
         val res = executeProcess("sh", cmd, 4)
         return res.first == 0
-    }
-
-    fun runSuCommand(cmd: String): Boolean {
-        return try {
-            val ret = nativeRunSuCommand(cmd)
-            if (ret == 0) true else runCommand(cmd)
-        } catch (e: Throwable) {
-            runCommand(cmd)
-        }
     }
 
     fun rebootDevice() {
