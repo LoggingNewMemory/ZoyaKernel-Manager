@@ -22,8 +22,8 @@ data class ZoyaKernelConfig(
     val zoyaThermal: Boolean = true,
     val kanaBoost: Boolean = true,
     val performanceMode: String = "Balanced",
-    val inahoAudio: Boolean = true,
-    val tenebrion: Boolean = true,
+    val zoyaAudioQos: Boolean = true,
+    val zoyaSleep: Boolean = true,
     val zoyaCpuset: Boolean = true,
     val zoyaBoot: Boolean = true,
     val zoyaZram: Boolean = true,
@@ -66,8 +66,8 @@ object ZoyaKernelIoctl {
     external fun nativeWriteStorage(
         zoya_thermal: String,
         touchBoost: String,
-        inaho: String,
-        tenebrion: String,
+        zoyaAudioQos: String,
+        zoyaSleep: String,
         zoya_cpuset: String,
         zoya_boot: String,
         zoya_zram: String,
@@ -143,8 +143,8 @@ object ZoyaKernelIoctl {
     const val CMD_KANA_TOUCH_BOOST_DISABLE = 0x7A1F2C3BL
     const val CMD_KANA_TOUCH_BOOST_BALANCED = 0x5C3E8A1DL
     const val CMD_KANA_TOUCH_BOOST_GAMING = 0x3B9C4E2FL
-    const val CMD_INAHO_AUDIO = 0x1281817AL
-    const val CMD_TENEBRION = 0x11EAF5CBL
+    const val CMD_ZOYA_AUDIO_QOS = 0x1281817AL
+    const val CMD_ZOYA_SLEEP = 0x11EAF5CBL
     const val CMD_ZOYA_SWAP = 0x1B3FB033L
     const val CMD_ZOYA_CPUSET = 0x2FC6501BL
     const val CMD_ZOYA_BOOT = 0x27B55B18L
@@ -264,8 +264,8 @@ object ZoyaKernelIoctl {
                 }
                 cachedConfig.copy(kanaBoost = value != "0", performanceMode = mode)
             }
-            "inaho" -> cachedConfig.copy(inahoAudio = value != "0")
-            "tenebrion" -> cachedConfig.copy(tenebrion = value != "0")
+            "zoya_audio_qos" -> cachedConfig.copy(zoyaAudioQos = value != "0")
+            "zoya_sleep" -> cachedConfig.copy(zoyaSleep = value != "0")
             "zoya_cpuset" -> cachedConfig.copy(zoyaCpuset = value != "0")
             "zoya_boot" -> cachedConfig.copy(zoyaBoot = value == "1")
             "zoya_zram" -> cachedConfig.copy(zoyaZram = value != "0")
@@ -298,8 +298,8 @@ object ZoyaKernelIoctl {
     private fun doWriteStorage(config: ZoyaKernelConfig) {
         val zoyaThermalVal = if (config.zoyaThermal) "1" else "0"
         val touchBoostVal = if (!config.kanaBoost) "0" else if (config.performanceMode == "Gaming") "2" else "1"
-        val inahoVal = if (config.inahoAudio) "1" else "0"
-        val tenebrionVal = if (config.tenebrion) "1" else "0"
+        val zoyaAudioQosVal = if (config.zoyaAudioQos) "1" else "0"
+        val zoyaSleepVal = if (config.zoyaSleep) "1" else "0"
         val zoyaCpusetVal = if (config.zoyaCpuset) "1" else "0"
         val zoyaBootVal = if (config.zoyaBoot) "1" else "0"
         val zoyaZramVal = if (config.zoyaZram) "1" else "0"
@@ -313,8 +313,8 @@ object ZoyaKernelIoctl {
             written = nativeWriteStorage(
                 zoya_thermal = zoyaThermalVal,
                 touchBoost = touchBoostVal,
-                inaho = inahoVal,
-                tenebrion = tenebrionVal,
+                zoyaAudioQos = zoyaAudioQosVal,
+                zoyaSleep = zoyaSleepVal,
                 zoya_cpuset = zoyaCpusetVal,
                 zoya_boot = zoyaBootVal,
                 zoya_zram = zoyaZramVal,
@@ -333,9 +333,9 @@ object ZoyaKernelIoctl {
                     "echo -n $zoyaZramVal > /data/ZoyaKernel/zoya_zram && " +
                     "echo -n $zoyaSwappinessFlag > /data/ZoyaKernel/zoya_swappiness && " +
                     "echo -n $swappinessVal > /data/ZoyaKernel/swappiness && " +
-                    "echo -n $inahoVal > /data/ZoyaKernel/inaho && " +
+                    "echo -n $zoyaAudioQosVal > /data/ZoyaKernel/zoya_audio_qos && " +
                     "echo -n $touchBoostVal > /data/ZoyaKernel/touch_boost && " +
-                    "echo -n $tenebrionVal > /data/ZoyaKernel/tenebrion && " +
+                    "echo -n $zoyaSleepVal > /data/ZoyaKernel/zoya_sleep && " +
                     "echo -n $zoyaThermalVal > /data/ZoyaKernel/zoya_thermal && " +
                     "echo -n $govEnforcerVal > /data/ZoyaKernel/gov_enforcer && " +
                     "echo -n $governorVal > /data/ZoyaKernel/governor && " +
@@ -368,7 +368,7 @@ object ZoyaKernelIoctl {
         // 2. Fallback to shell command if direct C read returned empty
         if (map.isEmpty()) {
             try {
-                val cmd = "for f in zoya_thermal touch_boost inaho tenebrion zoya_cpuset zoya_boot zoya_zram zoya_swappiness swappiness gov_enforcer governor; do if [ -f /data/ZoyaKernel/\$f ]; then echo \"\$f=\$(cat /data/ZoyaKernel/\$f)\"; fi; done"
+                val cmd = "for f in zoya_thermal touch_boost zoya_audio_qos zoya_sleep zoya_cpuset zoya_boot zoya_zram zoya_swappiness swappiness gov_enforcer governor; do if [ -f /data/ZoyaKernel/\$f ]; then echo \"\$f=\$(cat /data/ZoyaKernel/\$f)\"; fi; done"
                 val lines = runCommandWithOutput(cmd)
                 lines.forEach { line ->
                     val parts = line.split("=", limit = 2)
@@ -391,8 +391,8 @@ object ZoyaKernelIoctl {
                 zoyaThermal = if (map.containsKey("zoya_thermal")) map["zoya_thermal"] != "0" else cachedConfig.zoyaThermal,
                 kanaBoost = kanaBoost,
                 performanceMode = performanceMode,
-                inahoAudio = if (map.containsKey("inaho")) map["inaho"] != "0" else cachedConfig.inahoAudio,
-                tenebrion = if (map.containsKey("tenebrion")) map["tenebrion"] != "0" else cachedConfig.tenebrion,
+                zoyaAudioQos = if (map.containsKey("zoya_audio_qos")) map["zoya_audio_qos"] != "0" else cachedConfig.zoyaAudioQos,
+                zoyaSleep = if (map.containsKey("zoya_sleep")) map["zoya_sleep"] != "0" else cachedConfig.zoyaSleep,
                 zoyaCpuset = if (map.containsKey("zoya_cpuset")) map["zoya_cpuset"] != "0" else cachedConfig.zoyaCpuset,
                 zoyaBoot = if (map.containsKey("zoya_boot")) map["zoya_boot"] == "1" else cachedConfig.zoyaBoot,
                 zoyaZram = if (map.containsKey("zoya_zram")) map["zoya_zram"] != "0" else cachedConfig.zoyaZram,
@@ -444,8 +444,8 @@ object ZoyaKernelIoctl {
             } else {
                 sendIoctl(CMD_KANA_TOUCH_BOOST_DISABLE, 1L)
             }
-            sendIoctl(CMD_INAHO_AUDIO, if (config.inahoAudio) 1L else 0L)
-            sendIoctl(CMD_TENEBRION, if (config.tenebrion) 1L else 0L)
+            sendIoctl(CMD_ZOYA_AUDIO_QOS, if (config.zoyaAudioQos) 1L else 0L)
+            sendIoctl(CMD_ZOYA_SLEEP, if (config.zoyaSleep) 1L else 0L)
             sendIoctl(CMD_ZOYA_CPUSET, if (config.zoyaCpuset) 1L else 0L)
             sendIoctl(CMD_ZOYA_BOOT, if (config.zoyaBoot) 1L else 0L)
             sendIoctl(CMD_ZOYA_ZRAM, if (config.zoyaZram) 1L else 0L)

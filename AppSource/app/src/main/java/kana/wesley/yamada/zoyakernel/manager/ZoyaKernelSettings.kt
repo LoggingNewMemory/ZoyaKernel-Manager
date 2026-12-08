@@ -73,8 +73,8 @@ fun ZoyaKernelSettingsScreen(onNavigateBack: () -> Unit = {}) {
     var kanaBoost by remember { mutableStateOf(initialConfig.kanaBoost) }
     var performanceMode by remember { mutableStateOf(initialConfig.performanceMode) }
     
-    var inahoAudio by remember { mutableStateOf(initialConfig.inahoAudio) }
-    var tenebrion by remember { mutableStateOf(initialConfig.tenebrion) }
+    var zoyaAudioQos by remember { mutableStateOf(initialConfig.zoyaAudioQos) }
+    var zoyaSleep by remember { mutableStateOf(initialConfig.zoyaSleep) }
     var zoyaCpuset by remember { mutableStateOf(initialConfig.zoyaCpuset) }
     var zoyaBoot by remember { mutableStateOf(initialConfig.zoyaBoot) }
     var zoyaZram by remember { mutableStateOf(initialConfig.zoyaZram) }
@@ -93,8 +93,8 @@ fun ZoyaKernelSettingsScreen(onNavigateBack: () -> Unit = {}) {
                 zoyaThermal = config.zoyaThermal
                 kanaBoost = config.kanaBoost
                 performanceMode = config.performanceMode
-                inahoAudio = config.inahoAudio
-                tenebrion = config.tenebrion
+                zoyaAudioQos = config.zoyaAudioQos
+                zoyaSleep = config.zoyaSleep
                 zoyaCpuset = config.zoyaCpuset
                 zoyaBoot = config.zoyaBoot
                 zoyaZram = config.zoyaZram
@@ -293,23 +293,23 @@ fun ZoyaKernelSettingsScreen(onNavigateBack: () -> Unit = {}) {
             
             Spacer(modifier = Modifier.height(16.dp))
             
-            // Inaho Audio Card
+            // Zoya Audio QoS Card
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(12.dp),
                 colors = CardDefaults.cardColors(containerColor = CardDark)
             ) {
                 SettingToggleItem(
-                    title = "Ochinai Inaho",
+                    title = "Zoya Audio QoS",
                     subtitle = "Boost Audio Priority + PM QoS tuning",
-                    checked = inahoAudio,
+                    checked = zoyaAudioQos,
                     onCheckedChange = { 
                         try {
-                            inahoAudio = it
-                            ZoyaKernelIoctl.sendIoctl(ZoyaKernelIoctl.CMD_INAHO_AUDIO, if (it) 1L else 0L)
-                            ZoyaKernelIoctl.writeFeature("inaho", if (it) "1" else "0")
+                            zoyaAudioQos = it
+                            ZoyaKernelIoctl.sendIoctl(ZoyaKernelIoctl.CMD_ZOYA_AUDIO_QOS, if (it) 1L else 0L)
+                            ZoyaKernelIoctl.writeFeature("zoya_audio_qos", if (it) "1" else "0")
                         } catch (e: Throwable) {
-                            android.util.Log.e("ZoyaKernelSettings", "Error toggling Inaho Audio", e)
+                            android.util.Log.e("ZoyaKernelSettings", "Error toggling Zoya Audio QoS", e)
                         }
                     },
                     modifier = Modifier.padding(16.dp)
@@ -318,23 +318,23 @@ fun ZoyaKernelSettingsScreen(onNavigateBack: () -> Unit = {}) {
             
             Spacer(modifier = Modifier.height(16.dp))
             
-            // Tenebrion Card
+            // Zoya Sleep Card
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(12.dp),
                 colors = CardDefaults.cardColors(containerColor = CardDark)
             ) {
                 SettingToggleItem(
-                    title = "Tenebrion",
+                    title = "Zoya Sleep",
                     subtitle = "Drops CPU freq to min on screen off",
-                    checked = tenebrion,
+                    checked = zoyaSleep,
                     onCheckedChange = { 
                         try {
-                            tenebrion = it
-                            ZoyaKernelIoctl.sendIoctl(ZoyaKernelIoctl.CMD_TENEBRION, if (it) 1L else 0L)
-                            ZoyaKernelIoctl.writeFeature("tenebrion", if (it) "1" else "0")
+                            zoyaSleep = it
+                            ZoyaKernelIoctl.sendIoctl(ZoyaKernelIoctl.CMD_ZOYA_SLEEP, if (it) 1L else 0L)
+                            ZoyaKernelIoctl.writeFeature("zoya_sleep", if (it) "1" else "0")
                         } catch (e: Throwable) {
-                            android.util.Log.e("ZoyaKernelSettings", "Error toggling Tenebrion", e)
+                            android.util.Log.e("ZoyaKernelSettings", "Error toggling Zoya Sleep", e)
                         }
                     },
                     modifier = Modifier.padding(16.dp)

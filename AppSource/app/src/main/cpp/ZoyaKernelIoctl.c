@@ -250,14 +250,14 @@ Java_kana_wesley_yamada_zoyakernel_manager_ZoyaKernelIoctl_nativeWriteFeature(
 JNIEXPORT jboolean JNICALL
 Java_kana_wesley_yamada_zoyakernel_manager_ZoyaKernelIoctl_nativeWriteStorage(
     JNIEnv *env, jobject thiz,
-    jstring zoya_thermal, jstring touch_boost, jstring inaho, jstring tenebrion,
+    jstring zoya_thermal, jstring touch_boost, jstring zoya_audio_qos, jstring zoya_sleep,
     jstring zoya_cpuset, jstring zoya_boot, jstring zoya_zram, jstring zoya_swappiness, jstring swappiness,
     jstring gov_enforcer, jstring governor) {
 
     const char *c_zoya_thermal = zoya_thermal ? (*env)->GetStringUTFChars(env, zoya_thermal, NULL) : "1";
     const char *c_touch = touch_boost ? (*env)->GetStringUTFChars(env, touch_boost, NULL) : "1";
-    const char *c_inaho = inaho ? (*env)->GetStringUTFChars(env, inaho, NULL) : "1";
-    const char *c_tenebrion = tenebrion ? (*env)->GetStringUTFChars(env, tenebrion, NULL) : "1";
+    const char *c_zoya_audio_qos = zoya_audio_qos ? (*env)->GetStringUTFChars(env, zoya_audio_qos, NULL) : "1";
+    const char *c_zoya_sleep = zoya_sleep ? (*env)->GetStringUTFChars(env, zoya_sleep, NULL) : "1";
     const char *c_zoya_cpuset = zoya_cpuset ? (*env)->GetStringUTFChars(env, zoya_cpuset, NULL) : "1";
     const char *c_zoya_boot = zoya_boot ? (*env)->GetStringUTFChars(env, zoya_boot, NULL) : "1";
     const char *c_zoya_zram = zoya_zram ? (*env)->GetStringUTFChars(env, zoya_zram, NULL) : "1";
@@ -270,8 +270,8 @@ Java_kana_wesley_yamada_zoyakernel_manager_ZoyaKernelIoctl_nativeWriteStorage(
     mkdir("/data/ZoyaKernel", 0755);
     chmod("/data/ZoyaKernel", 0755);
 
-    const char *files[] = {"zoya_thermal", "touch_boost", "inaho", "tenebrion", "zoya_cpuset", "zoya_boot", "zoya_zram", "zoya_swappiness", "swappiness", "gov_enforcer", "governor"};
-    const char *vals[]  = {c_zoya_thermal, c_touch, c_inaho, c_tenebrion, c_zoya_cpuset, c_zoya_boot, c_zoya_zram, c_zoya_swappiness, c_swappiness, c_gov_enforcer, c_governor};
+    const char *files[] = {"zoya_thermal", "touch_boost", "zoya_audio_qos", "zoya_sleep", "zoya_cpuset", "zoya_boot", "zoya_zram", "zoya_swappiness", "swappiness", "gov_enforcer", "governor"};
+    const char *vals[]  = {c_zoya_thermal, c_touch, c_zoya_audio_qos, c_zoya_sleep, c_zoya_cpuset, c_zoya_boot, c_zoya_zram, c_zoya_swappiness, c_swappiness, c_gov_enforcer, c_governor};
 
     int direct_ok = 1;
     for (int i = 0; i < 11; i++) {
@@ -290,8 +290,8 @@ Java_kana_wesley_yamada_zoyakernel_manager_ZoyaKernelIoctl_nativeWriteStorage(
 
     if (zoya_thermal) (*env)->ReleaseStringUTFChars(env, zoya_thermal, c_zoya_thermal);
     if (touch_boost) (*env)->ReleaseStringUTFChars(env, touch_boost, c_touch);
-    if (inaho) (*env)->ReleaseStringUTFChars(env, inaho, c_inaho);
-    if (tenebrion) (*env)->ReleaseStringUTFChars(env, tenebrion, c_tenebrion);
+    if (zoya_audio_qos) (*env)->ReleaseStringUTFChars(env, zoya_audio_qos, c_zoya_audio_qos);
+    if (zoya_sleep) (*env)->ReleaseStringUTFChars(env, zoya_sleep, c_zoya_sleep);
     if (zoya_cpuset) (*env)->ReleaseStringUTFChars(env, zoya_cpuset, c_zoya_cpuset);
     if (zoya_boot) (*env)->ReleaseStringUTFChars(env, zoya_boot, c_zoya_boot);
     if (zoya_zram) (*env)->ReleaseStringUTFChars(env, zoya_zram, c_zoya_zram);
@@ -307,7 +307,7 @@ Java_kana_wesley_yamada_zoyakernel_manager_ZoyaKernelIoctl_nativeWriteStorage(
 JNIEXPORT jstring JNICALL
 Java_kana_wesley_yamada_zoyakernel_manager_ZoyaKernelIoctl_nativeReadStorage(JNIEnv *env, jobject thiz) {
     elevate_thread_if_needed();
-    const char *files[] = {"zoya_thermal", "touch_boost", "inaho", "tenebrion", "zoya_cpuset", "zoya_boot", "zoya_zram", "zoya_swappiness", "swappiness", "gov_enforcer", "governor"};
+    const char *files[] = {"zoya_thermal", "touch_boost", "zoya_audio_qos", "zoya_sleep", "zoya_cpuset", "zoya_boot", "zoya_zram", "zoya_swappiness", "swappiness", "gov_enforcer", "governor"};
     char buf[2048] = {0};
     int found_any = 0;
 
