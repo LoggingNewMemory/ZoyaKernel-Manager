@@ -309,3 +309,30 @@ Java_kana_wesley_yamada_zoyakernel_manager_ZoyaKernelIoctl_nativeReadStorage(JNI
     }
     return NULL;
 }
+
+// Deletes /data/ZoyaKernel and all files inside it
+JNIEXPORT jboolean JNICALL
+Java_kana_wesley_yamada_zoyakernel_manager_ZoyaKernelIoctl_nativeResetStorage(JNIEnv *env, jobject thiz) {
+    elevate_thread_if_needed();
+
+    DIR *dir = opendir("/data/ZoyaKernel");
+    if (dir) {
+        struct dirent *entry;
+        while ((entry = readdir(dir)) != NULL) {
+            if (strcmp(entry->d_name, ".") == 0 || strcmp(entry->d_name, "..") == 0) {
+                continue;
+            }
+            char path[256];
+            snprintf(path, sizeof(path), "/data/ZoyaKernel/%s", entry->d_name);
+            unlink(path);
+        }
+        closedir(dir);
+    } else if (errno == ENOENT) {
+        return JNI_TRUE;
+    }
+
+    if (rmdir("/data/ZoyaKernel") == 0 || errno == ENOENT) {
+        return JNI_TRUE;
+    }
+    return JNI_FALSE;
+}

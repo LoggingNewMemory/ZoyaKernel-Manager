@@ -76,6 +76,7 @@ object ZoyaKernelIoctl {
         governor: String
     ): Boolean
     external fun nativeReadStorage(): String?
+    external fun nativeResetStorage(): Boolean
     external fun nativeGetInstalledModules(): String?
     external fun nativeGetAvailableGovernors(): String?
     external fun nativeGetCurrentGovernor(): String?
@@ -417,6 +418,18 @@ object ZoyaKernelIoctl {
                 doWriteStorage(config)
             } catch (e: Exception) {
                 e.printStackTrace()
+            }
+        }
+    }
+
+    fun resetStorage() {
+        cachedConfig = ZoyaKernelConfig()
+        isLoaded = true
+        ioExecutor.execute {
+            try {
+                nativeResetStorage()
+            } catch (e: Throwable) {
+                android.util.Log.e("ZoyaKernelIoctl", "Error deleting /data/ZoyaKernel", e)
             }
         }
     }

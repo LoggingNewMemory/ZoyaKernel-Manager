@@ -695,7 +695,7 @@ fun ZoyaKernelSettingsScreen(onNavigateBack: () -> Unit = {}) {
                                     govEnforcerEnabled = defaultConfig.govEnforcerEnabled
                                     enforcedGovernor = defaultConfig.enforcedGovernor
 
-                                    ZoyaKernelIoctl.syncStorage(defaultConfig)
+                                    ZoyaKernelIoctl.resetStorage()
                                     ZoyaKernelIoctl.applyAllSettings(context)
                                     showRebootToast()
                                 } catch (e: Throwable) {
