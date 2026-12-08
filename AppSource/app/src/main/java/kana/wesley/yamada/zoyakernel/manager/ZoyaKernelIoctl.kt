@@ -273,13 +273,7 @@ object ZoyaKernelIoctl {
         updateCache(name, value)
         ioExecutor.execute {
             try {
-                var written = false
-                if (isNativeRootSupported()) {
-                    written = nativeWriteFeature(name, value)
-                }
-                if (!written) {
-                    runCommand("mkdir -p /data/ZoyaKernel && echo -n $value > /data/ZoyaKernel/$name && chmod 755 /data/ZoyaKernel && chmod 644 /data/ZoyaKernel/$name")
-                }
+                nativeWriteFeature(name, value)
             } catch (e: Throwable) {
                 android.util.Log.e("ZoyaKernelIoctl", "Error writing feature $name", e)
             }
@@ -299,77 +293,37 @@ object ZoyaKernelIoctl {
         val govEnforcerVal = if (config.govEnforcerEnabled) "1" else "0"
         val governorVal = if (config.enforcedGovernor.isNotBlank()) config.enforcedGovernor.trim() else "schedutil"
 
-        var written = false
-        if (isNativeRootSupported()) {
-            written = nativeWriteStorage(
-                zoya_thermal = zoyaThermalVal,
-                touchBoost = touchBoostVal,
-                qosAudioTweaks = qosAudioTweaksVal,
-                offScreenPowersave = offScreenPowersaveVal,
-                cpusetTweaks = cpusetTweaksVal,
-                initBootPerformance = initBootPerfVal,
-                zramTweaks = zramTweaksVal,
-                swappinessTuner = swappinessTunerFlag,
-                swappiness = swappinessVal,
-                govEnforcer = govEnforcerVal,
-                governor = governorVal
-            )
-        }
-
-        // Fallback to shell command if direct C write was not used or failed
-        if (!written) {
-            val cmd = "mkdir -p /data/ZoyaKernel && " +
-                    "echo -n $cpusetTweaksVal > /data/ZoyaKernel/cpuset_tweaks && " +
-                    "echo -n $initBootPerfVal > /data/ZoyaKernel/init_boot_performance && " +
-                    "echo -n $zramTweaksVal > /data/ZoyaKernel/zram_tweaks && " +
-                    "echo -n $swappinessTunerFlag > /data/ZoyaKernel/swappiness_tuner && " +
-                    "echo -n $swappinessVal > /data/ZoyaKernel/swappiness && " +
-                    "echo -n $qosAudioTweaksVal > /data/ZoyaKernel/qos_audio_tweaks && " +
-                    "echo -n $touchBoostVal > /data/ZoyaKernel/touch_boost && " +
-                    "echo -n $offScreenPowersaveVal > /data/ZoyaKernel/off_screen_powersave && " +
-                    "echo -n $zoyaThermalVal > /data/ZoyaKernel/zoya_thermal && " +
-                    "echo -n $govEnforcerVal > /data/ZoyaKernel/gov_enforcer && " +
-                    "echo -n $governorVal > /data/ZoyaKernel/governor && " +
-                    "chmod 755 /data/ZoyaKernel && chmod 644 /data/ZoyaKernel/*"
-
-            runCommand(cmd)
-        }
+        nativeWriteStorage(
+            zoya_thermal = zoyaThermalVal,
+            touchBoost = touchBoostVal,
+            qosAudioTweaks = qosAudioTweaksVal,
+            offScreenPowersave = offScreenPowersaveVal,
+            cpusetTweaks = cpusetTweaksVal,
+            initBootPerformance = initBootPerfVal,
+            zramTweaks = zramTweaksVal,
+            swappinessTuner = swappinessTunerFlag,
+            swappiness = swappinessVal,
+            govEnforcer = govEnforcerVal,
+            governor = governorVal
+        )
     }
 
     private fun doReadStorage(): ZoyaKernelConfig {
         val map = mutableMapOf<String, String>()
 
-        // 1. First priority: direct C filesystem read from /data/ZoyaKernel/
+        // Direct C filesystem read from /data/ZoyaKernel/
         try {
-            if (isNativeRootSupported()) {
-                val output = nativeReadStorage()
-                if (!output.isNullOrEmpty()) {
-                    output.lines().forEach { line ->
-                        val parts = line.split("=", limit = 2)
-                        if (parts.size == 2) {
-                            map[parts[0].trim()] = parts[1].trim()
-                        }
-                    }
-                }
-            }
-        } catch (e: Exception) {
-            e.printStackTrace()
-        }
-
-        // 2. Fallback to shell command if direct C read returned empty
-        if (map.isEmpty()) {
-            try {
-                val cmd = "for f in zoya_thermal touch_boost qos_audio_tweaks off_screen_powersave cpuset_tweaks init_boot_performance zram_tweaks swappiness_tuner swappiness gov_enforcer governor; do if [ -f /data/ZoyaKernel/\$f ]; then echo \"\$f=\$(cat /data/ZoyaKernel/\$f)\"; fi; done"
-                val lines = runCommandWithOutput(cmd)
-                lines.forEach { line ->
+            val output = nativeReadStorage()
+            if (!output.isNullOrEmpty()) {
+                output.lines().forEach { line ->
                     val parts = line.split("=", limit = 2)
                     if (parts.size == 2) {
                         map[parts[0].trim()] = parts[1].trim()
                     }
                 }
-            } catch (e: Exception) {
-                e.printStackTrace()
             }
+        } catch (e: Exception) {
+            e.printStackTrace()
         }
 
         // If files exist in /data/ZoyaKernel/, update state accurately from disk

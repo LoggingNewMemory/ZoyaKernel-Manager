@@ -157,32 +157,11 @@ fun DashboardScreen(
     val kernelInfo = remember {
         try {
             var output: String? = null
-            // 1. Direct native elevated read
+            // Direct native elevated read
             try {
                 output = ZoyaKernelIoctl.readProcVersion()?.trim()
             } catch (e: Exception) {
                 // Ignore
-            }
-
-            // 2. Persistent root shell read
-            if (output.isNullOrEmpty()) {
-                try {
-                    output = ZoyaKernelIoctl.runCommandWithOutput("cat /proc/version").firstOrNull()?.trim()
-                } catch (e: Exception) {
-                    // Ignore
-                }
-            }
-
-            // 3. Direct file read fallback
-            if (output.isNullOrEmpty()) {
-                try {
-                    val f = java.io.File("/proc/version")
-                    if (f.exists()) {
-                        output = f.readText().trim()
-                    }
-                } catch (e: Exception) {
-                    // Ignore
-                }
             }
 
             if (output.isNullOrEmpty()) {
@@ -197,13 +176,6 @@ fun DashboardScreen(
                     supportedManagerVersion = ZoyaKernelIoctl.readManagerVersion()?.trim() ?: ""
                 } catch (e: Exception) {
                     // Ignore
-                }
-                if (supportedManagerVersion.isEmpty()) {
-                    try {
-                        supportedManagerVersion = ZoyaKernelIoctl.runCommandWithOutput("cat /proc/zoyakernel_manager_version 2>/dev/null").firstOrNull()?.trim() ?: ""
-                    } catch (e: Exception) {
-                        // Ignore
-                    }
                 }
             }
 
@@ -872,19 +844,8 @@ fun DashboardScreen(
 }
 
 fun checkRootAccess(): Boolean {
-    // 1. Check native root escalation directly from ZoyaKernel
-    try {
-        if (ZoyaKernelIoctl.isNativeRootSupported()) {
-            return true
-        }
-    } catch (e: Throwable) {
-        // Ignore
-    }
-
-    // 2. Fallback to shell id with strict timeout
     return try {
-        val lines = ZoyaKernelIoctl.runCommandWithOutput("id")
-        lines.any { it.contains("uid=0(root)") }
+        ZoyaKernelIoctl.isNativeRootSupported()
     } catch (e: Throwable) {
         false
     }
