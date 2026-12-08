@@ -596,7 +596,7 @@ fun DashboardScreen(
         // Big Cyan Button
         Button(
             onClick = {
-                val intent = android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("https://youtu.be/a51VH9BYzZA"))
+                val intent = android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("https://youtu.be/-7H0QfU5J04?si=ZXa_HssQ5fEiYMJR"))
                 context.startActivity(intent)
             },
             modifier = Modifier
@@ -606,7 +606,7 @@ fun DashboardScreen(
             colors = ButtonDefaults.buttonColors(containerColor = PrimaryAccent)
         ) {
             Text(
-                text = "すいちゃんは今日もかわいい！",
+                text = "Если не мы, то кто?",
                 fontFamily = HarmonyOS,
                 fontSize = 14.sp,
                 color = TextPrimary

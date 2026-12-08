@@ -22,13 +22,13 @@ data class ZoyaKernelConfig(
     val zoyaThermal: Boolean = true,
     val kanaBoost: Boolean = true,
     val performanceMode: String = "Balanced",
-    val zoyaAudioQos: Boolean = true,
-    val zoyaSleep: Boolean = true,
-    val zoyaCpuset: Boolean = true,
-    val zoyaBoot: Boolean = true,
-    val zoyaZram: Boolean = true,
-    val zoyaSwappinessEnabled: Boolean = true,
-    val zoyaSwappinessVal: Float = 30f,
+    val qosAudioTweaks: Boolean = true,
+    val offScreenPowersave: Boolean = true,
+    val cpusetTweaks: Boolean = true,
+    val initBootPerformance: Boolean = true,
+    val zramTweaks: Boolean = true,
+    val swappinessTunerEnabled: Boolean = true,
+    val swappinessTunerVal: Float = 30f,
     val govEnforcerEnabled: Boolean = true,
     val enforcedGovernor: String = "schedutil"
 ) {
@@ -66,12 +66,12 @@ object ZoyaKernelIoctl {
     external fun nativeWriteStorage(
         zoya_thermal: String,
         touchBoost: String,
-        zoyaAudioQos: String,
-        zoyaSleep: String,
-        zoya_cpuset: String,
-        zoya_boot: String,
-        zoya_zram: String,
-        zoya_swappiness: String,
+        qosAudioTweaks: String,
+        offScreenPowersave: String,
+        cpusetTweaks: String,
+        initBootPerformance: String,
+        zramTweaks: String,
+        swappinessTuner: String,
         swappiness: String,
         govEnforcer: String,
         governor: String
@@ -143,12 +143,12 @@ object ZoyaKernelIoctl {
     const val CMD_KANA_TOUCH_BOOST_DISABLE = 0x7A1F2C3BL
     const val CMD_KANA_TOUCH_BOOST_BALANCED = 0x5C3E8A1DL
     const val CMD_KANA_TOUCH_BOOST_GAMING = 0x3B9C4E2FL
-    const val CMD_ZOYA_AUDIO_QOS = 0x1281817AL
-    const val CMD_ZOYA_SLEEP = 0x11EAF5CBL
-    const val CMD_ZOYA_SWAP = 0x1B3FB033L
-    const val CMD_ZOYA_CPUSET = 0x2FC6501BL
-    const val CMD_ZOYA_BOOT = 0x27B55B18L
-    const val CMD_ZOYA_ZRAM = 0x3E8B1A4CL
+    const val CMD_QOS_AUDIO_TWEAKS = 0x1281817AL
+    const val CMD_OFF_SCREEN_POWERSAVE = 0x11EAF5CBL
+    const val CMD_SWAPPINESS_TUNER = 0x1B3FB033L
+    const val CMD_CPUSET_TWEAKS = 0x2FC6501BL
+    const val CMD_INIT_BOOT_PERFORMANCE = 0x27B55B18L
+    const val CMD_ZRAM_TWEAKS = 0x3E8B1A4CL
     const val CMD_GOV_ENFORCER = 0x474F5601L
     const val CMD_ZOYA_ELEVATE_ROOT = 0x53554901L
     const val ZOYA_ELEVATE_MAGIC = 0x4B414E4153550000L
@@ -264,13 +264,13 @@ object ZoyaKernelIoctl {
                 }
                 cachedConfig.copy(kanaBoost = value != "0", performanceMode = mode)
             }
-            "zoya_audio_qos" -> cachedConfig.copy(zoyaAudioQos = value != "0")
-            "zoya_sleep" -> cachedConfig.copy(zoyaSleep = value != "0")
-            "zoya_cpuset" -> cachedConfig.copy(zoyaCpuset = value != "0")
-            "zoya_boot" -> cachedConfig.copy(zoyaBoot = value == "1")
-            "zoya_zram" -> cachedConfig.copy(zoyaZram = value != "0")
-            "zoya_swappiness" -> cachedConfig.copy(zoyaSwappinessEnabled = value != "0")
-            "swappiness" -> cachedConfig.copy(zoyaSwappinessVal = value.toFloatOrNull()?.coerceIn(10f, 100f) ?: 30f)
+            "qos_audio_tweaks" -> cachedConfig.copy(qosAudioTweaks = value != "0")
+            "off_screen_powersave" -> cachedConfig.copy(offScreenPowersave = value != "0")
+            "cpuset_tweaks" -> cachedConfig.copy(cpusetTweaks = value != "0")
+            "init_boot_performance" -> cachedConfig.copy(initBootPerformance = value == "1")
+            "zram_tweaks" -> cachedConfig.copy(zramTweaks = value != "0")
+            "swappiness_tuner" -> cachedConfig.copy(swappinessTunerEnabled = value != "0")
+            "swappiness" -> cachedConfig.copy(swappinessTunerVal = value.toFloatOrNull()?.coerceIn(10f, 100f) ?: 30f)
             "gov_enforcer" -> cachedConfig.copy(govEnforcerEnabled = value != "0")
             "governor" -> cachedConfig.copy(enforcedGovernor = value.trim())
             else -> cachedConfig
@@ -298,13 +298,13 @@ object ZoyaKernelIoctl {
     private fun doWriteStorage(config: ZoyaKernelConfig) {
         val zoyaThermalVal = if (config.zoyaThermal) "1" else "0"
         val touchBoostVal = if (!config.kanaBoost) "0" else if (config.performanceMode == "Gaming") "2" else "1"
-        val zoyaAudioQosVal = if (config.zoyaAudioQos) "1" else "0"
-        val zoyaSleepVal = if (config.zoyaSleep) "1" else "0"
-        val zoyaCpusetVal = if (config.zoyaCpuset) "1" else "0"
-        val zoyaBootVal = if (config.zoyaBoot) "1" else "0"
-        val zoyaZramVal = if (config.zoyaZram) "1" else "0"
-        val zoyaSwappinessFlag = if (config.zoyaSwappinessEnabled) "1" else "0"
-        val swappinessVal = if (config.zoyaSwappinessEnabled) config.zoyaSwappinessVal.toInt().toString() else "30"
+        val qosAudioTweaksVal = if (config.qosAudioTweaks) "1" else "0"
+        val offScreenPowersaveVal = if (config.offScreenPowersave) "1" else "0"
+        val cpusetTweaksVal = if (config.cpusetTweaks) "1" else "0"
+        val initBootPerfVal = if (config.initBootPerformance) "1" else "0"
+        val zramTweaksVal = if (config.zramTweaks) "1" else "0"
+        val swappinessTunerFlag = if (config.swappinessTunerEnabled) "1" else "0"
+        val swappinessVal = if (config.swappinessTunerEnabled) config.swappinessTunerVal.toInt().toString() else "30"
         val govEnforcerVal = if (config.govEnforcerEnabled) "1" else "0"
         val governorVal = if (config.enforcedGovernor.isNotBlank()) config.enforcedGovernor.trim() else "schedutil"
 
@@ -313,12 +313,12 @@ object ZoyaKernelIoctl {
             written = nativeWriteStorage(
                 zoya_thermal = zoyaThermalVal,
                 touchBoost = touchBoostVal,
-                zoyaAudioQos = zoyaAudioQosVal,
-                zoyaSleep = zoyaSleepVal,
-                zoya_cpuset = zoyaCpusetVal,
-                zoya_boot = zoyaBootVal,
-                zoya_zram = zoyaZramVal,
-                zoya_swappiness = zoyaSwappinessFlag,
+                qosAudioTweaks = qosAudioTweaksVal,
+                offScreenPowersave = offScreenPowersaveVal,
+                cpusetTweaks = cpusetTweaksVal,
+                initBootPerformance = initBootPerfVal,
+                zramTweaks = zramTweaksVal,
+                swappinessTuner = swappinessTunerFlag,
                 swappiness = swappinessVal,
                 govEnforcer = govEnforcerVal,
                 governor = governorVal
@@ -328,14 +328,14 @@ object ZoyaKernelIoctl {
         // Fallback to shell command if direct C write was not used or failed
         if (!written) {
             val cmd = "mkdir -p /data/ZoyaKernel && " +
-                    "echo -n $zoyaCpusetVal > /data/ZoyaKernel/zoya_cpuset && " +
-                    "echo -n $zoyaBootVal > /data/ZoyaKernel/zoya_boot && " +
-                    "echo -n $zoyaZramVal > /data/ZoyaKernel/zoya_zram && " +
-                    "echo -n $zoyaSwappinessFlag > /data/ZoyaKernel/zoya_swappiness && " +
+                    "echo -n $cpusetTweaksVal > /data/ZoyaKernel/cpuset_tweaks && " +
+                    "echo -n $initBootPerfVal > /data/ZoyaKernel/init_boot_performance && " +
+                    "echo -n $zramTweaksVal > /data/ZoyaKernel/zram_tweaks && " +
+                    "echo -n $swappinessTunerFlag > /data/ZoyaKernel/swappiness_tuner && " +
                     "echo -n $swappinessVal > /data/ZoyaKernel/swappiness && " +
-                    "echo -n $zoyaAudioQosVal > /data/ZoyaKernel/zoya_audio_qos && " +
+                    "echo -n $qosAudioTweaksVal > /data/ZoyaKernel/qos_audio_tweaks && " +
                     "echo -n $touchBoostVal > /data/ZoyaKernel/touch_boost && " +
-                    "echo -n $zoyaSleepVal > /data/ZoyaKernel/zoya_sleep && " +
+                    "echo -n $offScreenPowersaveVal > /data/ZoyaKernel/off_screen_powersave && " +
                     "echo -n $zoyaThermalVal > /data/ZoyaKernel/zoya_thermal && " +
                     "echo -n $govEnforcerVal > /data/ZoyaKernel/gov_enforcer && " +
                     "echo -n $governorVal > /data/ZoyaKernel/governor && " +
@@ -368,7 +368,7 @@ object ZoyaKernelIoctl {
         // 2. Fallback to shell command if direct C read returned empty
         if (map.isEmpty()) {
             try {
-                val cmd = "for f in zoya_thermal touch_boost zoya_audio_qos zoya_sleep zoya_cpuset zoya_boot zoya_zram zoya_swappiness swappiness gov_enforcer governor; do if [ -f /data/ZoyaKernel/\$f ]; then echo \"\$f=\$(cat /data/ZoyaKernel/\$f)\"; fi; done"
+                val cmd = "for f in zoya_thermal touch_boost qos_audio_tweaks off_screen_powersave cpuset_tweaks init_boot_performance zram_tweaks swappiness_tuner swappiness gov_enforcer governor; do if [ -f /data/ZoyaKernel/\$f ]; then echo \"\$f=\$(cat /data/ZoyaKernel/\$f)\"; fi; done"
                 val lines = runCommandWithOutput(cmd)
                 lines.forEach { line ->
                     val parts = line.split("=", limit = 2)
@@ -391,13 +391,13 @@ object ZoyaKernelIoctl {
                 zoyaThermal = if (map.containsKey("zoya_thermal")) map["zoya_thermal"] != "0" else cachedConfig.zoyaThermal,
                 kanaBoost = kanaBoost,
                 performanceMode = performanceMode,
-                zoyaAudioQos = if (map.containsKey("zoya_audio_qos")) map["zoya_audio_qos"] != "0" else cachedConfig.zoyaAudioQos,
-                zoyaSleep = if (map.containsKey("zoya_sleep")) map["zoya_sleep"] != "0" else cachedConfig.zoyaSleep,
-                zoyaCpuset = if (map.containsKey("zoya_cpuset")) map["zoya_cpuset"] != "0" else cachedConfig.zoyaCpuset,
-                zoyaBoot = if (map.containsKey("zoya_boot")) map["zoya_boot"] == "1" else cachedConfig.zoyaBoot,
-                zoyaZram = if (map.containsKey("zoya_zram")) map["zoya_zram"] != "0" else cachedConfig.zoyaZram,
-                zoyaSwappinessEnabled = if (map.containsKey("zoya_swappiness")) map["zoya_swappiness"] != "0" else cachedConfig.zoyaSwappinessEnabled,
-                zoyaSwappinessVal = map["swappiness"]?.toFloatOrNull()?.coerceIn(10f, 100f) ?: cachedConfig.zoyaSwappinessVal,
+                qosAudioTweaks = if (map.containsKey("qos_audio_tweaks")) map["qos_audio_tweaks"] != "0" else cachedConfig.qosAudioTweaks,
+                offScreenPowersave = if (map.containsKey("off_screen_powersave")) map["off_screen_powersave"] != "0" else cachedConfig.offScreenPowersave,
+                cpusetTweaks = if (map.containsKey("cpuset_tweaks")) map["cpuset_tweaks"] != "0" else cachedConfig.cpusetTweaks,
+                initBootPerformance = if (map.containsKey("init_boot_performance")) map["init_boot_performance"] == "1" else cachedConfig.initBootPerformance,
+                zramTweaks = if (map.containsKey("zram_tweaks")) map["zram_tweaks"] != "0" else cachedConfig.zramTweaks,
+                swappinessTunerEnabled = if (map.containsKey("swappiness_tuner")) map["swappiness_tuner"] != "0" else cachedConfig.swappinessTunerEnabled,
+                swappinessTunerVal = map["swappiness"]?.toFloatOrNull()?.coerceIn(10f, 100f) ?: cachedConfig.swappinessTunerVal,
                 govEnforcerEnabled = if (map.containsKey("gov_enforcer")) map["gov_enforcer"] != "0" else cachedConfig.govEnforcerEnabled,
                 enforcedGovernor = map["governor"]?.trim()?.ifBlank { null } ?: cachedConfig.enforcedGovernor
             )
@@ -444,15 +444,15 @@ object ZoyaKernelIoctl {
             } else {
                 sendIoctl(CMD_KANA_TOUCH_BOOST_DISABLE, 1L)
             }
-            sendIoctl(CMD_ZOYA_AUDIO_QOS, if (config.zoyaAudioQos) 1L else 0L)
-            sendIoctl(CMD_ZOYA_SLEEP, if (config.zoyaSleep) 1L else 0L)
-            sendIoctl(CMD_ZOYA_CPUSET, if (config.zoyaCpuset) 1L else 0L)
-            sendIoctl(CMD_ZOYA_BOOT, if (config.zoyaBoot) 1L else 0L)
-            sendIoctl(CMD_ZOYA_ZRAM, if (config.zoyaZram) 1L else 0L)
-            if (config.zoyaSwappinessEnabled) {
-                sendIoctl(CMD_ZOYA_SWAP, config.zoyaSwappinessVal.toLong())
+            sendIoctl(CMD_QOS_AUDIO_TWEAKS, if (config.qosAudioTweaks) 1L else 0L)
+            sendIoctl(CMD_OFF_SCREEN_POWERSAVE, if (config.offScreenPowersave) 1L else 0L)
+            sendIoctl(CMD_CPUSET_TWEAKS, if (config.cpusetTweaks) 1L else 0L)
+            sendIoctl(CMD_INIT_BOOT_PERFORMANCE, if (config.initBootPerformance) 1L else 0L)
+            sendIoctl(CMD_ZRAM_TWEAKS, if (config.zramTweaks) 1L else 0L)
+            if (config.swappinessTunerEnabled) {
+                sendIoctl(CMD_SWAPPINESS_TUNER, config.swappinessTunerVal.toLong())
             } else {
-                sendIoctl(CMD_ZOYA_SWAP, 30L)
+                sendIoctl(CMD_SWAPPINESS_TUNER, 30L)
             }
             sendIoctl(CMD_GOV_ENFORCER, if (config.govEnforcerEnabled) 1L else 0L)
             if (config.govEnforcerEnabled && config.enforcedGovernor.isNotBlank()) {

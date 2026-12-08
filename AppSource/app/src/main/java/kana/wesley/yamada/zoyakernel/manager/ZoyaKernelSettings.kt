@@ -73,13 +73,13 @@ fun ZoyaKernelSettingsScreen(onNavigateBack: () -> Unit = {}) {
     var kanaBoost by remember { mutableStateOf(initialConfig.kanaBoost) }
     var performanceMode by remember { mutableStateOf(initialConfig.performanceMode) }
     
-    var zoyaAudioQos by remember { mutableStateOf(initialConfig.zoyaAudioQos) }
-    var zoyaSleep by remember { mutableStateOf(initialConfig.zoyaSleep) }
-    var zoyaCpuset by remember { mutableStateOf(initialConfig.zoyaCpuset) }
-    var zoyaBoot by remember { mutableStateOf(initialConfig.zoyaBoot) }
-    var zoyaZram by remember { mutableStateOf(initialConfig.zoyaZram) }
-    var zoyaSwappinessVal by remember { mutableStateOf(initialConfig.zoyaSwappinessVal) }
-    var zoyaSwappinessEnabled by remember { mutableStateOf(initialConfig.zoyaSwappinessEnabled) }
+    var qosAudioTweaks by remember { mutableStateOf(initialConfig.qosAudioTweaks) }
+    var offScreenPowersave by remember { mutableStateOf(initialConfig.offScreenPowersave) }
+    var cpusetTweaks by remember { mutableStateOf(initialConfig.cpusetTweaks) }
+    var initBootPerformance by remember { mutableStateOf(initialConfig.initBootPerformance) }
+    var zramTweaks by remember { mutableStateOf(initialConfig.zramTweaks) }
+    var swappinessTunerVal by remember { mutableStateOf(initialConfig.swappinessTunerVal) }
+    var swappinessTunerEnabled by remember { mutableStateOf(initialConfig.swappinessTunerEnabled) }
     var govEnforcerEnabled by remember { mutableStateOf(initialConfig.govEnforcerEnabled) }
     var enforcedGovernor by remember { mutableStateOf(initialConfig.enforcedGovernor) }
     var availableGovernors by remember { mutableStateOf<List<String>>(emptyList()) }
@@ -93,13 +93,13 @@ fun ZoyaKernelSettingsScreen(onNavigateBack: () -> Unit = {}) {
                 zoyaThermal = config.zoyaThermal
                 kanaBoost = config.kanaBoost
                 performanceMode = config.performanceMode
-                zoyaAudioQos = config.zoyaAudioQos
-                zoyaSleep = config.zoyaSleep
-                zoyaCpuset = config.zoyaCpuset
-                zoyaBoot = config.zoyaBoot
-                zoyaZram = config.zoyaZram
-                zoyaSwappinessEnabled = config.zoyaSwappinessEnabled
-                zoyaSwappinessVal = config.zoyaSwappinessVal
+                qosAudioTweaks = config.qosAudioTweaks
+                offScreenPowersave = config.offScreenPowersave
+                cpusetTweaks = config.cpusetTweaks
+                initBootPerformance = config.initBootPerformance
+                zramTweaks = config.zramTweaks
+                swappinessTunerEnabled = config.swappinessTunerEnabled
+                swappinessTunerVal = config.swappinessTunerVal
                 govEnforcerEnabled = config.govEnforcerEnabled
                 enforcedGovernor = config.enforcedGovernor.ifBlank { curGov ?: "schedutil" }
                 availableGovernors = govs
@@ -293,23 +293,23 @@ fun ZoyaKernelSettingsScreen(onNavigateBack: () -> Unit = {}) {
             
             Spacer(modifier = Modifier.height(16.dp))
             
-            // Zoya Audio QoS Card
+            // QoS Audio Tweaks Card
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(12.dp),
                 colors = CardDefaults.cardColors(containerColor = CardDark)
             ) {
                 SettingToggleItem(
-                    title = "Zoya Audio QoS",
+                    title = "QoS Audio Tweaks",
                     subtitle = "Boost Audio Priority + PM QoS tuning",
-                    checked = zoyaAudioQos,
+                    checked = qosAudioTweaks,
                     onCheckedChange = { 
                         try {
-                            zoyaAudioQos = it
-                            ZoyaKernelIoctl.sendIoctl(ZoyaKernelIoctl.CMD_ZOYA_AUDIO_QOS, if (it) 1L else 0L)
-                            ZoyaKernelIoctl.writeFeature("zoya_audio_qos", if (it) "1" else "0")
+                            qosAudioTweaks = it
+                            ZoyaKernelIoctl.sendIoctl(ZoyaKernelIoctl.CMD_QOS_AUDIO_TWEAKS, if (it) 1L else 0L)
+                            ZoyaKernelIoctl.writeFeature("qos_audio_tweaks", if (it) "1" else "0")
                         } catch (e: Throwable) {
-                            android.util.Log.e("ZoyaKernelSettings", "Error toggling Zoya Audio QoS", e)
+                            android.util.Log.e("ZoyaKernelSettings", "Error toggling QoS Audio Tweaks", e)
                         }
                     },
                     modifier = Modifier.padding(16.dp)
@@ -318,23 +318,23 @@ fun ZoyaKernelSettingsScreen(onNavigateBack: () -> Unit = {}) {
             
             Spacer(modifier = Modifier.height(16.dp))
             
-            // Zoya Sleep Card
+            // Off Screen Powersave Card
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(12.dp),
                 colors = CardDefaults.cardColors(containerColor = CardDark)
             ) {
                 SettingToggleItem(
-                    title = "Zoya Sleep",
+                    title = "Off Screen Powersave",
                     subtitle = "Drops CPU freq to min on screen off",
-                    checked = zoyaSleep,
+                    checked = offScreenPowersave,
                     onCheckedChange = { 
                         try {
-                            zoyaSleep = it
-                            ZoyaKernelIoctl.sendIoctl(ZoyaKernelIoctl.CMD_ZOYA_SLEEP, if (it) 1L else 0L)
-                            ZoyaKernelIoctl.writeFeature("zoya_sleep", if (it) "1" else "0")
+                            offScreenPowersave = it
+                            ZoyaKernelIoctl.sendIoctl(ZoyaKernelIoctl.CMD_OFF_SCREEN_POWERSAVE, if (it) 1L else 0L)
+                            ZoyaKernelIoctl.writeFeature("off_screen_powersave", if (it) "1" else "0")
                         } catch (e: Throwable) {
-                            android.util.Log.e("ZoyaKernelSettings", "Error toggling Zoya Sleep", e)
+                            android.util.Log.e("ZoyaKernelSettings", "Error toggling Off Screen Powersave", e)
                         }
                     },
                     modifier = Modifier.padding(16.dp)
@@ -343,24 +343,24 @@ fun ZoyaKernelSettingsScreen(onNavigateBack: () -> Unit = {}) {
 
             Spacer(modifier = Modifier.height(16.dp))
             
-            // Zoya CPUSet Cpuset Card
+            // CPUSet Tweaks Card
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(12.dp),
                 colors = CardDefaults.cardColors(containerColor = CardDark)
             ) {
                 SettingToggleItem(
-                    title = "Zoya CPUSet",
+                    title = "CPUSet Tweaks",
                     subtitle = "Tweaks CPU Set",
-                    checked = zoyaCpuset,
+                    checked = cpusetTweaks,
                     onCheckedChange = { 
                         try {
-                            zoyaCpuset = it
-                            ZoyaKernelIoctl.sendIoctl(ZoyaKernelIoctl.CMD_ZOYA_CPUSET, if (it) 1L else 0L)
-                            ZoyaKernelIoctl.writeFeature("zoya_cpuset", if (it) "1" else "0")
+                            cpusetTweaks = it
+                            ZoyaKernelIoctl.sendIoctl(ZoyaKernelIoctl.CMD_CPUSET_TWEAKS, if (it) 1L else 0L)
+                            ZoyaKernelIoctl.writeFeature("cpuset_tweaks", if (it) "1" else "0")
                             showRebootToast()
                         } catch (e: Throwable) {
-                            android.util.Log.e("ZoyaKernelSettings", "Error toggling Zoya CPUSet", e)
+                            android.util.Log.e("ZoyaKernelSettings", "Error toggling CPUSet Tweaks", e)
                         }
                     },
                     modifier = Modifier.padding(16.dp)
@@ -369,24 +369,24 @@ fun ZoyaKernelSettingsScreen(onNavigateBack: () -> Unit = {}) {
             
             Spacer(modifier = Modifier.height(16.dp))
             
-            // Zoya Boot Card
+            // Init-Boot Performance Card
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(12.dp),
                 colors = CardDefaults.cardColors(containerColor = CardDark)
             ) {
                 SettingToggleItem(
-                    title = "Zoya Boot",
+                    title = "Init-Boot Performance",
                     subtitle = "Temporary performance boost during boot",
-                    checked = zoyaBoot,
+                    checked = initBootPerformance,
                     onCheckedChange = { 
                         try {
-                            zoyaBoot = it
-                            ZoyaKernelIoctl.sendIoctl(ZoyaKernelIoctl.CMD_ZOYA_BOOT, if (it) 1L else 0L)
-                            ZoyaKernelIoctl.writeFeature("zoya_boot", if (it) "1" else "0")
+                            initBootPerformance = it
+                            ZoyaKernelIoctl.sendIoctl(ZoyaKernelIoctl.CMD_INIT_BOOT_PERFORMANCE, if (it) 1L else 0L)
+                            ZoyaKernelIoctl.writeFeature("init_boot_performance", if (it) "1" else "0")
                             showRebootToast()
                         } catch (e: Throwable) {
-                            android.util.Log.e("ZoyaKernelSettings", "Error toggling Zoya Boot", e)
+                            android.util.Log.e("ZoyaKernelSettings", "Error toggling Init-Boot Performance", e)
                         }
                     },
                     modifier = Modifier.padding(16.dp)
@@ -395,24 +395,24 @@ fun ZoyaKernelSettingsScreen(onNavigateBack: () -> Unit = {}) {
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            // Zoya ZRAM Card
+            // ZRAM Tweaks Card
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(12.dp),
                 colors = CardDefaults.cardColors(containerColor = CardDark)
             ) {
                 SettingToggleItem(
-                    title = "Zoya ZRAM",
+                    title = "ZRAM Tweaks",
                     subtitle = "Enforce page-cluster 0 & VMA readahead tweaks",
-                    checked = zoyaZram,
+                    checked = zramTweaks,
                     onCheckedChange = { 
                         try {
-                            zoyaZram = it
-                            ZoyaKernelIoctl.sendIoctl(ZoyaKernelIoctl.CMD_ZOYA_ZRAM, if (it) 1L else 0L)
-                            ZoyaKernelIoctl.writeFeature("zoya_zram", if (it) "1" else "0")
+                            zramTweaks = it
+                            ZoyaKernelIoctl.sendIoctl(ZoyaKernelIoctl.CMD_ZRAM_TWEAKS, if (it) 1L else 0L)
+                            ZoyaKernelIoctl.writeFeature("zram_tweaks", if (it) "1" else "0")
                             showRebootToast()
                         } catch (e: Throwable) {
-                            android.util.Log.e("ZoyaKernelSettings", "Error toggling Zoya ZRAM", e)
+                            android.util.Log.e("ZoyaKernelSettings", "Error toggling ZRAM Tweaks", e)
                         }
                     },
                     modifier = Modifier.padding(16.dp)
@@ -421,7 +421,7 @@ fun ZoyaKernelSettingsScreen(onNavigateBack: () -> Unit = {}) {
 
             Spacer(modifier = Modifier.height(16.dp))
             
-            // Zoya Swappiness Card
+            // Swappiness Tuner Card
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(12.dp),
@@ -429,44 +429,44 @@ fun ZoyaKernelSettingsScreen(onNavigateBack: () -> Unit = {}) {
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     SettingToggleItem(
-                        title = "Zoya Swappiness Tuner",
-                        subtitle = if (zoyaSwappinessEnabled) "Adjust swappiness value (Current: ${zoyaSwappinessVal.toInt()})" else "Adjust swappiness value",
-                        checked = zoyaSwappinessEnabled,
+                        title = "Swappiness Tuner",
+                        subtitle = if (swappinessTunerEnabled) "Adjust swappiness value (Current: ${swappinessTunerVal.toInt()})" else "Adjust swappiness value",
+                        checked = swappinessTunerEnabled,
                         onCheckedChange = { 
                             try {
-                                zoyaSwappinessEnabled = it
+                                swappinessTunerEnabled = it
                                 showRebootToast()
                                 if (!it) {
-                                    zoyaSwappinessVal = 30f
-                                    ZoyaKernelIoctl.sendIoctl(ZoyaKernelIoctl.CMD_ZOYA_SWAP, 30L)
-                                    ZoyaKernelIoctl.writeFeature("zoya_swappiness", "0")
+                                    swappinessTunerVal = 30f
+                                    ZoyaKernelIoctl.sendIoctl(ZoyaKernelIoctl.CMD_SWAPPINESS_TUNER, 30L)
+                                    ZoyaKernelIoctl.writeFeature("swappiness_tuner", "0")
                                     ZoyaKernelIoctl.writeFeature("swappiness", "30")
                                 } else {
-                                    ZoyaKernelIoctl.sendIoctl(ZoyaKernelIoctl.CMD_ZOYA_SWAP, zoyaSwappinessVal.toLong())
-                                    ZoyaKernelIoctl.writeFeature("zoya_swappiness", "1")
+                                    ZoyaKernelIoctl.sendIoctl(ZoyaKernelIoctl.CMD_SWAPPINESS_TUNER, swappinessTunerVal.toLong())
+                                    ZoyaKernelIoctl.writeFeature("swappiness_tuner", "1")
                                 }
                             } catch (e: Throwable) {
-                                android.util.Log.e("ZoyaKernelSettings", "Error toggling Zoya Swappiness", e)
+                                android.util.Log.e("ZoyaKernelSettings", "Error toggling Swappiness Tuner", e)
                             }
                         }
                     )
                     
-                    AnimatedVisibility(visible = zoyaSwappinessEnabled) {
+                    AnimatedVisibility(visible = swappinessTunerEnabled) {
                         Column {
                             Spacer(modifier = Modifier.height(8.dp))
                             Slider(
-                                value = zoyaSwappinessVal,
+                                value = swappinessTunerVal,
                                 onValueChange = { 
                                     try {
-                                        zoyaSwappinessVal = it 
-                                        ZoyaKernelIoctl.sendIoctl(ZoyaKernelIoctl.CMD_ZOYA_SWAP, it.toLong())
+                                        swappinessTunerVal = it 
+                                        ZoyaKernelIoctl.sendIoctl(ZoyaKernelIoctl.CMD_SWAPPINESS_TUNER, it.toLong())
                                     } catch (e: Throwable) {
                                         android.util.Log.e("ZoyaKernelSettings", "Error updating swappiness slider", e)
                                     }
                                 },
                                 onValueChangeFinished = {
                                     try {
-                                        ZoyaKernelIoctl.writeFeature("swappiness", zoyaSwappinessVal.toInt().toString())
+                                        ZoyaKernelIoctl.writeFeature("swappiness", swappinessTunerVal.toInt().toString())
                                     } catch (e: Throwable) {
                                         android.util.Log.e("ZoyaKernelSettings", "Error saving swappiness", e)
                                     }
@@ -632,6 +632,95 @@ fun ZoyaKernelSettingsScreen(onNavigateBack: () -> Unit = {}) {
                         }
                     }
                 }
+            }
+
+            Spacer(modifier = Modifier.height(24.dp))
+
+            var showResetDialog by remember { mutableStateOf(false) }
+
+            Button(
+                onClick = { showResetDialog = true },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(52.dp),
+                shape = RoundedCornerShape(12.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = AccentRed
+                )
+            ) {
+                Text(
+                    text = "Reset To Default",
+                    fontFamily = GoogleSansFlex,
+                    fontWeight = FontWeight.SemiBold,
+                    fontSize = 16.sp,
+                    color = Color.White
+                )
+            }
+
+            if (showResetDialog) {
+                AlertDialog(
+                    onDismissRequest = { showResetDialog = false },
+                    containerColor = CardDark,
+                    title = {
+                        Text(
+                            text = "Reset To Default",
+                            fontFamily = GoogleSansFlex,
+                            fontWeight = FontWeight.Bold,
+                            color = TextPrimary
+                        )
+                    },
+                    text = {
+                        Text(
+                            text = "Reset all Zoya Kernel settings to their default values?",
+                            fontFamily = GoogleSansFlex,
+                            color = TextSecondary
+                        )
+                    },
+                    confirmButton = {
+                        TextButton(
+                            onClick = {
+                                showResetDialog = false
+                                try {
+                                    val defaultConfig = ZoyaKernelConfig()
+                                    zoyaThermal = defaultConfig.zoyaThermal
+                                    kanaBoost = defaultConfig.kanaBoost
+                                    performanceMode = defaultConfig.performanceMode
+                                    qosAudioTweaks = defaultConfig.qosAudioTweaks
+                                    offScreenPowersave = defaultConfig.offScreenPowersave
+                                    cpusetTweaks = defaultConfig.cpusetTweaks
+                                    initBootPerformance = defaultConfig.initBootPerformance
+                                    zramTweaks = defaultConfig.zramTweaks
+                                    swappinessTunerEnabled = defaultConfig.swappinessTunerEnabled
+                                    swappinessTunerVal = defaultConfig.swappinessTunerVal
+                                    govEnforcerEnabled = defaultConfig.govEnforcerEnabled
+                                    enforcedGovernor = defaultConfig.enforcedGovernor
+
+                                    ZoyaKernelIoctl.syncStorage(defaultConfig)
+                                    ZoyaKernelIoctl.applyAllSettings(context)
+                                    showRebootToast()
+                                } catch (e: Throwable) {
+                                    android.util.Log.e("ZoyaKernelSettings", "Error resetting settings to default", e)
+                                }
+                            }
+                        ) {
+                            Text(
+                                text = "Reset",
+                                fontFamily = GoogleSansFlex,
+                                fontWeight = FontWeight.SemiBold,
+                                color = AccentRed
+                            )
+                        }
+                    },
+                    dismissButton = {
+                        TextButton(onClick = { showResetDialog = false }) {
+                            Text(
+                                text = "Cancel",
+                                fontFamily = GoogleSansFlex,
+                                color = TextSecondary
+                            )
+                        }
+                    }
+                )
             }
         }
 
