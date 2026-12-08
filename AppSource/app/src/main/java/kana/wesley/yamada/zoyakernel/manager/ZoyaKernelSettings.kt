@@ -23,8 +23,14 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withStyle
@@ -521,33 +527,106 @@ fun ZoyaKernelSettingsScreen(onNavigateBack: () -> Unit = {}) {
 
                             Spacer(modifier = Modifier.height(8.dp))
 
-                            availableGovernors.forEach { gov ->
-                                val isSelected = enforcedGovernor.equals(gov, ignoreCase = true)
-                                Spacer(modifier = Modifier.height(6.dp))
+                            var governorDropdownExpanded by remember { mutableStateOf(false) }
+                            var dropdownWidthPx by remember { mutableIntStateOf(0) }
+                            val density = LocalDensity.current
+
+                            Box(modifier = Modifier.fillMaxWidth()) {
                                 Button(
-                                    onClick = { 
-                                        try {
-                                            enforcedGovernor = gov
-                                            ZoyaKernelIoctl.writeFeature("governor", gov)
-                                            ZoyaKernelIoctl.applyGovernor(gov)
-                                            showRebootToast()
-                                        } catch (e: Throwable) {
-                                            android.util.Log.e("ZoyaKernelSettings", "Error setting governor $gov", e)
-                                        }
-                                    },
-                                    modifier = Modifier.fillMaxWidth().height(48.dp),
+                                    onClick = { governorDropdownExpanded = true },
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height(48.dp)
+                                        .onGloballyPositioned { dropdownWidthPx = it.size.width },
                                     shape = RoundedCornerShape(8.dp),
+                                    contentPadding = PaddingValues(horizontal = 16.dp),
                                     colors = ButtonDefaults.buttonColors(
-                                        containerColor = if (isSelected) PrimaryAccent else ContainerDark
+                                        containerColor = ContainerDark
                                     )
                                 ) {
-                                    Text(
-                                        text = gov,
-                                        fontFamily = GoogleSansFlex,
-                                        fontWeight = FontWeight.Medium,
-                                        fontSize = 16.sp,
-                                        color = Color.White
-                                    )
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Text(
+                                            text = enforcedGovernor.ifBlank { "Select Governor" },
+                                            fontFamily = GoogleSansFlex,
+                                            fontWeight = FontWeight.Medium,
+                                            fontSize = 16.sp,
+                                            color = Color.White
+                                        )
+                                        Icon(
+                                            imageVector = if (governorDropdownExpanded) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown,
+                                            contentDescription = if (governorDropdownExpanded) "Collapse governors" else "Expand governors",
+                                            tint = PrimaryAccent
+                                        )
+                                    }
+                                }
+
+                                DropdownMenu(
+                                    expanded = governorDropdownExpanded,
+                                    onDismissRequest = { governorDropdownExpanded = false },
+                                    modifier = Modifier
+                                        .then(
+                                            if (dropdownWidthPx > 0) {
+                                                Modifier.width(with(density) { dropdownWidthPx.toDp() })
+                                            } else {
+                                                Modifier
+                                            }
+                                        )
+                                        .background(SurfaceElevated)
+                                ) {
+                                    if (availableGovernors.isEmpty()) {
+                                        DropdownMenuItem(
+                                            text = {
+                                                Text(
+                                                    text = "No governors available",
+                                                    fontFamily = GoogleSansFlex,
+                                                    fontWeight = FontWeight.Medium,
+                                                    fontSize = 15.sp,
+                                                    color = TextSecondary
+                                                )
+                                            },
+                                            onClick = { governorDropdownExpanded = false },
+                                            enabled = false
+                                        )
+                                    } else {
+                                        availableGovernors.forEach { gov ->
+                                            val isSelected = enforcedGovernor.equals(gov, ignoreCase = true)
+                                            DropdownMenuItem(
+                                                text = {
+                                                    Text(
+                                                        text = gov,
+                                                        fontFamily = GoogleSansFlex,
+                                                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                                                        fontSize = 15.sp,
+                                                        color = if (isSelected) PrimaryAccent else TextPrimary
+                                                    )
+                                                },
+                                                trailingIcon = if (isSelected) {
+                                                    {
+                                                        Icon(
+                                                            imageVector = Icons.Default.Check,
+                                                            contentDescription = "Selected",
+                                                            tint = PrimaryAccent
+                                                        )
+                                                    }
+                                                } else null,
+                                                onClick = {
+                                                    governorDropdownExpanded = false
+                                                    try {
+                                                        enforcedGovernor = gov
+                                                        ZoyaKernelIoctl.writeFeature("governor", gov)
+                                                        ZoyaKernelIoctl.applyGovernor(gov)
+                                                        showRebootToast()
+                                                    } catch (e: Throwable) {
+                                                        android.util.Log.e("ZoyaKernelSettings", "Error setting governor $gov", e)
+                                                    }
+                                                }
+                                            )
+                                        }
+                                    }
                                 }
                             }
                         }
