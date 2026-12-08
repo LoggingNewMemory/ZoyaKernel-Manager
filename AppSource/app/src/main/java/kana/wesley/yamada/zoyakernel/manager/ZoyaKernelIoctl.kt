@@ -77,6 +77,7 @@ object ZoyaKernelIoctl {
     ): Boolean
     external fun nativeReadStorage(): String?
     external fun nativeResetStorage(): Boolean
+    external fun nativeExecShell(shell: String, cmd: String, timeoutSec: Int): Array<String>?
     external fun nativeGetInstalledModules(): String?
     external fun nativeGetAvailableGovernors(): String?
     external fun nativeGetCurrentGovernor(): String?
@@ -160,50 +161,13 @@ object ZoyaKernelIoctl {
 
     private fun executeProcess(shell: String, cmd: String, timeoutSec: Long = 4): Pair<Int, Pair<String, String>> {
         return try {
-            try {
-                nativeElevateThread()
-            } catch (e: Throwable) {
-                // Ignore if JNI not loaded
+            val res = nativeExecShell(shell, cmd, timeoutSec.toInt())
+            if (res != null && res.size >= 3) {
+                Pair(res[0].toIntOrNull() ?: -1, Pair(res[1], res[2]))
+            } else {
+                Pair(-1, Pair("", "Execution error"))
             }
-            val shellPath = if (shell == "sh") "/system/bin/sh" else shell
-            val process = Runtime.getRuntime().exec(arrayOf(shellPath, "-c", cmd), DEFAULT_ENV)
-            try {
-                process.outputStream.close()
-            } catch (e: Exception) {
-                // Ignore
-            }
-
-            var outStr = ""
-            var errStr = ""
-            val outThread = Thread {
-                try {
-                    outStr = process.inputStream.bufferedReader().readText()
-                } catch (e: Exception) {
-                    outStr = ""
-                }
-            }
-            val errThread = Thread {
-                try {
-                    errStr = process.errorStream.bufferedReader().readText()
-                } catch (e: Exception) {
-                    errStr = ""
-                }
-            }
-            outThread.start()
-            errThread.start()
-
-            val finished = process.waitFor(timeoutSec, java.util.concurrent.TimeUnit.SECONDS)
-            if (!finished) {
-                process.destroyForcibly()
-                try { outThread.interrupt() } catch (e: Exception) {}
-                try { errThread.interrupt() } catch (e: Exception) {}
-                return Pair(-1, Pair("", "Timeout"))
-            }
-
-            try { outThread.join(500) } catch (e: Exception) {}
-            try { errThread.join(500) } catch (e: Exception) {}
-            Pair(process.exitValue(), Pair(outStr, errStr))
-        } catch (e: Exception) {
+        } catch (e: Throwable) {
             Pair(-1, Pair("", e.message ?: "Execution error"))
         }
     }
