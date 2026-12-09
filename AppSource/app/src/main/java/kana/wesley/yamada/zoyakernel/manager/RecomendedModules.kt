@@ -275,29 +275,23 @@ fun ModuleRowItem(
 
             Spacer(modifier = Modifier.height(4.dp))
 
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                Text(
-                    text = "By: ${module.author}",
-                    fontFamily = GoogleSansFlex,
-                    fontWeight = FontWeight.Normal,
-                    fontSize = 12.sp,
-                    color = Color(0xFF9E9E9E)
-                )
+            Text(
+                text = "By: ${module.author}",
+                fontFamily = GoogleSansFlex,
+                fontWeight = FontWeight.Normal,
+                fontSize = 12.sp,
+                color = Color(0xFF9E9E9E)
+            )
 
-                if (isInstalled) {
+            if (isInstalled) {
+                Spacer(modifier = Modifier.height(2.dp))
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    val versionText = installedInfo?.version?.takeIf { it.isNotBlank() } ?: "Unknown"
                     Text(
-                        text = "•",
-                        fontFamily = GoogleSansFlex,
-                        fontWeight = FontWeight.Normal,
-                        fontSize = 12.sp,
-                        color = Color(0xFF6B7280)
-                    )
-                    val versionText = installedInfo?.version?.takeIf { it.isNotBlank() }
-                    Text(
-                        text = if (versionText != null) "Installed ($versionText)" else "Installed",
+                        text = "Version: $versionText",
                         fontFamily = GoogleSansFlex,
                         fontWeight = FontWeight.Medium,
                         fontSize = 12.sp,
