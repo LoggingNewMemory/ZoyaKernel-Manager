@@ -99,18 +99,10 @@ fun RecomendedModulesScreen(onNavigateBack: () -> Unit = {}) {
     val context = LocalContext.current
     val scrollState = rememberScrollState()
 
-    var isVanillaKernel by remember { mutableStateOf(false) }
     var installedModules by remember { mutableStateOf<List<InstalledModuleInfo>>(emptyList()) }
 
-    val allModules = remember {
+    val displayModules = remember {
         listOf(
-            RecomendedModuleItem(
-                title = "Brene SUSFS",
-                author = "rrr333nnn333",
-                repo = "rrr333nnn333/BRENE",
-                platform = HostPlatform.GITHUB,
-                candidateIds = listOf("brene", "BRENE", "brene_susfs", "susfs", "susfs4ksu", "ksu_susfs")
-            ),
             RecomendedModuleItem(
                 title = "BreZygisk",
                 author = "rrr333nnn333",
@@ -158,21 +150,10 @@ fun RecomendedModulesScreen(onNavigateBack: () -> Unit = {}) {
 
     LaunchedEffect(Unit) {
         withContext(Dispatchers.IO) {
-            val versionStr = ZoyaKernelIoctl.readProcVersion() ?: ""
-            val isVanilla = versionStr.contains("Vanilla", ignoreCase = true)
             val modules = ZoyaKernelIoctl.getInstalledModules()
             withContext(Dispatchers.Main) {
-                isVanillaKernel = isVanilla
                 installedModules = modules
             }
-        }
-    }
-
-    val displayModules = remember(isVanillaKernel) {
-        if (isVanillaKernel) {
-            allModules.filterNot { it.title.equals("Brene SUSFS", ignoreCase = true) || it.repo.contains("BRENE", ignoreCase = true) }
-        } else {
-            allModules
         }
     }
 

@@ -185,8 +185,6 @@ fun DashboardScreen(
                 output.split(" ").firstOrNull() ?: ""
             }
             val isZoyaKernel = output.contains("ZoyaKernel", ignoreCase = true)
-            val isKsuNext = output.contains("KernelSU-Next", ignoreCase = true)
-            val isVanilla = output.contains("Vanilla", ignoreCase = true)
             val versionPrefix = if (realKernelString.isNotEmpty()) realKernelString.split("-")[0] else "Unknown"
 
             val isSupportedVersion = if (supportedManagerVersion.isNotEmpty()) {
@@ -195,12 +193,11 @@ fun DashboardScreen(
                 true
             }
 
-            val isOfficial = hasRoot && isZoyaKernel && isKsuNext && isSupportedVersion
-            val isUnofficial = hasRoot && isZoyaKernel && isVanilla && isSupportedVersion
+            val isOfficial = hasRoot && isZoyaKernel && isSupportedVersion
+            val isUnofficial = false
             val rejectReason = when {
                 !hasRoot -> "No Root"
                 !isZoyaKernel -> "Not ZoyaKernel"
-                !isKsuNext && !isVanilla -> "Unknown Variant"
                 !isSupportedVersion -> "Unsupported Version"
                 else -> ""
             }
