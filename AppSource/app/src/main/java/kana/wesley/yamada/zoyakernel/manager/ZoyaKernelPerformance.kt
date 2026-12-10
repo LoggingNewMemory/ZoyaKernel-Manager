@@ -133,7 +133,7 @@ internal fun buildPresetConfig(profile: PerformanceProfile): ZoyaKernelConfig {
         )
         PerformanceProfile.BALANCED -> ZoyaKernelConfig(
             zoyaThermal = true,
-            kanaBoost = true,
+            kanaBoost = false,
             qosAudioTweaks = true,
             offScreenPowersave = true,
             cpusetTweaks = true,
