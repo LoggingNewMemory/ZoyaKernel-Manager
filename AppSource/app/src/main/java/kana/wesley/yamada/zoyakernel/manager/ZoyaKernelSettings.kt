@@ -74,7 +74,6 @@ fun ZoyaKernelSettingsScreen(
     val initialConfig = ZoyaKernelIoctl.cachedConfig
     var zoyaThermal by remember { mutableStateOf(initialConfig.zoyaThermal) }
     var kanaBoost by remember { mutableStateOf(initialConfig.kanaBoost) }
-    var performanceMode by remember { mutableStateOf(initialConfig.performanceMode) }
     
     var qosAudioTweaks by remember { mutableStateOf(initialConfig.qosAudioTweaks) }
     var offScreenPowersave by remember { mutableStateOf(initialConfig.offScreenPowersave) }
@@ -96,7 +95,6 @@ fun ZoyaKernelSettingsScreen(
             withContext(Dispatchers.Main) {
                 zoyaThermal = config.zoyaThermal
                 kanaBoost = config.kanaBoost
-                performanceMode = config.performanceMode
                 qosAudioTweaks = config.qosAudioTweaks
                 offScreenPowersave = config.offScreenPowersave
                 cpusetTweaks = config.cpusetTweaks
@@ -245,94 +243,26 @@ fun ZoyaKernelSettingsScreen(
                 shape = RoundedCornerShape(12.dp),
                 colors = CardDefaults.cardColors(containerColor = CardDark)
             ) {
-                Column(modifier = Modifier.padding(16.dp)) {
-                    SettingToggleItem(
-                        title = "Kana Touch Boost",
-                        subtitle = "Boosts CPU freq to max on touch",
-                        checked = kanaBoost,
-                        onCheckedChange = { 
-                            try {
-                                kanaBoost = it 
-                                if (it) {
-                                    if (performanceMode == "Gaming") {
-                                        ZoyaKernelIoctl.sendIoctl(ZoyaKernelIoctl.CMD_KANA_TOUCH_BOOST_GAMING, 1L)
-                                        ZoyaKernelIoctl.writeFeature("touch_boost", "2")
-                                    } else {
-                                        ZoyaKernelIoctl.sendIoctl(ZoyaKernelIoctl.CMD_KANA_TOUCH_BOOST_BALANCED, 1L)
-                                        ZoyaKernelIoctl.writeFeature("touch_boost", "1")
-                                    }
-                                } else {
-                                    ZoyaKernelIoctl.sendIoctl(ZoyaKernelIoctl.CMD_KANA_TOUCH_BOOST_DISABLE, 1L)
-                                    ZoyaKernelIoctl.writeFeature("touch_boost", "0")
-                                }
-                            } catch (e: Throwable) {
-                                android.util.Log.e("ZoyaKernelSettings", "Error toggling Touch Boost", e)
+                SettingToggleItem(
+                    title = "Kana Touch Boost",
+                    subtitle = "Boosts CPU freq to max on touch",
+                    checked = kanaBoost,
+                    onCheckedChange = {
+                        try {
+                            kanaBoost = it
+                            if (it) {
+                                ZoyaKernelIoctl.sendIoctl(ZoyaKernelIoctl.CMD_KANA_TOUCH_BOOST_BALANCED, 1L)
+                                ZoyaKernelIoctl.writeFeature("touch_boost", "1")
+                            } else {
+                                ZoyaKernelIoctl.sendIoctl(ZoyaKernelIoctl.CMD_KANA_TOUCH_BOOST_DISABLE, 1L)
+                                ZoyaKernelIoctl.writeFeature("touch_boost", "0")
                             }
+                        } catch (e: Throwable) {
+                            android.util.Log.e("ZoyaKernelSettings", "Error toggling Touch Boost", e)
                         }
-                    )
-                    
-                    AnimatedVisibility(visible = kanaBoost) {
-                        Column {
-                            Spacer(modifier = Modifier.height(16.dp))
-                            HorizontalDivider(color = Color.White, thickness = 1.dp)
-                            Spacer(modifier = Modifier.height(16.dp))
-                            
-                            // Balanced Button
-                            Button(
-                                onClick = { 
-                                    try {
-                                        performanceMode = "Balanced" 
-                                        ZoyaKernelIoctl.sendIoctl(ZoyaKernelIoctl.CMD_KANA_TOUCH_BOOST_BALANCED, 1L)
-                                        ZoyaKernelIoctl.writeFeature("touch_boost", "1")
-                                    } catch (e: Throwable) {
-                                        android.util.Log.e("ZoyaKernelSettings", "Error setting Balanced", e)
-                                    }
-                                },
-                                modifier = Modifier.fillMaxWidth().height(48.dp),
-                                shape = RoundedCornerShape(8.dp),
-                                colors = ButtonDefaults.buttonColors(
-                                    containerColor = if (performanceMode == "Balanced") PrimaryAccent else ContainerDark
-                                )
-                            ) {
-                                Text(
-                                    text = "Balanced",
-                                    fontFamily = GoogleSansFlex,
-                                    fontWeight = FontWeight.Medium,
-                                    fontSize = 16.sp,
-                                    color = Color.White
-                                )
-                            }
-                            
-                            Spacer(modifier = Modifier.height(12.dp))
-                            
-                            // Gaming Button
-                            Button(
-                                onClick = { 
-                                    try {
-                                        performanceMode = "Gaming" 
-                                        ZoyaKernelIoctl.sendIoctl(ZoyaKernelIoctl.CMD_KANA_TOUCH_BOOST_GAMING, 1L)
-                                        ZoyaKernelIoctl.writeFeature("touch_boost", "2")
-                                    } catch (e: Throwable) {
-                                        android.util.Log.e("ZoyaKernelSettings", "Error setting Gaming", e)
-                                    }
-                                },
-                                modifier = Modifier.fillMaxWidth().height(48.dp),
-                                shape = RoundedCornerShape(8.dp),
-                                colors = ButtonDefaults.buttonColors(
-                                    containerColor = if (performanceMode == "Gaming") Color(0xFFE05A67) else ContainerDark
-                                )
-                            ) {
-                                Text(
-                                    text = "Gaming",
-                                    fontFamily = GoogleSansFlex,
-                                    fontWeight = FontWeight.Medium,
-                                    fontSize = 16.sp,
-                                    color = Color.White
-                                )
-                            }
-                        }
-                    }
-                }
+                    },
+                    modifier = Modifier.padding(16.dp)
+                )
             }
             
             Spacer(modifier = Modifier.height(16.dp))
@@ -713,7 +643,6 @@ fun ZoyaKernelSettingsScreen(
                             val defaultConfig = ZoyaKernelConfig()
                             zoyaThermal = defaultConfig.zoyaThermal
                             kanaBoost = defaultConfig.kanaBoost
-                            performanceMode = defaultConfig.performanceMode
                             qosAudioTweaks = defaultConfig.qosAudioTweaks
                             offScreenPowersave = defaultConfig.offScreenPowersave
                             cpusetTweaks = defaultConfig.cpusetTweaks

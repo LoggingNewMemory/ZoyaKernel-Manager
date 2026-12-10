@@ -21,7 +21,6 @@ package kana.wesley.yamada.zoyakernel.manager
 data class ZoyaKernelConfig(
     val zoyaThermal: Boolean = true,
     val kanaBoost: Boolean = true,
-    val performanceMode: String = "Balanced",
     val qosAudioTweaks: Boolean = true,
     val offScreenPowersave: Boolean = true,
     val cpusetTweaks: Boolean = true,
@@ -148,7 +147,6 @@ object ZoyaKernelIoctl {
     const val CMD_ZOYA_THERMAL = 0x392C8989L
     const val CMD_KANA_TOUCH_BOOST_DISABLE = 0x7A1F2C3BL
     const val CMD_KANA_TOUCH_BOOST_BALANCED = 0x5C3E8A1DL
-    const val CMD_KANA_TOUCH_BOOST_GAMING = 0x3B9C4E2FL
     const val CMD_QOS_AUDIO_TWEAKS = 0x1281817AL
     const val CMD_OFF_SCREEN_POWERSAVE = 0x11EAF5CBL
     const val CMD_SWAPPINESS_TUNER = 0x1B3FB033L
@@ -216,14 +214,7 @@ object ZoyaKernelIoctl {
     private fun updateCache(name: String, value: String) {
         cachedConfig = when (name) {
             "zoya_thermal" -> cachedConfig.copy(zoyaThermal = value != "0")
-            "touch_boost" -> {
-                val mode = when (value) {
-                    "2" -> "Gaming"
-                    "1" -> "Balanced"
-                    else -> cachedConfig.performanceMode
-                }
-                cachedConfig.copy(kanaBoost = value != "0", performanceMode = mode)
-            }
+            "touch_boost" -> cachedConfig.copy(kanaBoost = value != "0")
             "qos_audio_tweaks" -> cachedConfig.copy(qosAudioTweaks = value != "0")
             "off_screen_powersave" -> cachedConfig.copy(offScreenPowersave = value != "0")
             "cpuset_tweaks" -> cachedConfig.copy(cpusetTweaks = value != "0")
@@ -252,7 +243,7 @@ object ZoyaKernelIoctl {
 
     private fun doWriteStorage(config: ZoyaKernelConfig) {
         val zoyaThermalVal = if (config.zoyaThermal) "1" else "0"
-        val touchBoostVal = if (!config.kanaBoost) "0" else if (config.performanceMode == "Gaming") "2" else "1"
+        val touchBoostVal = if (config.kanaBoost) "1" else "0"
         val qosAudioTweaksVal = if (config.qosAudioTweaks) "1" else "0"
         val offScreenPowersaveVal = if (config.offScreenPowersave) "1" else "0"
         val cpusetTweaksVal = if (config.cpusetTweaks) "1" else "0"
@@ -300,14 +291,9 @@ object ZoyaKernelIoctl {
 
         // If files exist in /data/ZoyaKernel/, update state accurately from disk
         if (map.isNotEmpty()) {
-            val touchBoost = map["touch_boost"]
-            val kanaBoost = if (touchBoost != null) touchBoost != "0" else cachedConfig.kanaBoost
-            val performanceMode = if (touchBoost == "2") "Gaming" else if (touchBoost == "1") "Balanced" else cachedConfig.performanceMode
-
             val config = ZoyaKernelConfig(
                 zoyaThermal = if (map.containsKey("zoya_thermal")) map["zoya_thermal"] != "0" else cachedConfig.zoyaThermal,
-                kanaBoost = kanaBoost,
-                performanceMode = performanceMode,
+                kanaBoost = if (map.containsKey("touch_boost")) map["touch_boost"] != "0" else cachedConfig.kanaBoost,
                 qosAudioTweaks = if (map.containsKey("qos_audio_tweaks")) map["qos_audio_tweaks"] != "0" else cachedConfig.qosAudioTweaks,
                 offScreenPowersave = if (map.containsKey("off_screen_powersave")) map["off_screen_powersave"] != "0" else cachedConfig.offScreenPowersave,
                 cpusetTweaks = if (map.containsKey("cpuset_tweaks")) map["cpuset_tweaks"] != "0" else cachedConfig.cpusetTweaks,
@@ -378,11 +364,7 @@ object ZoyaKernelIoctl {
 
             sendIoctl(CMD_ZOYA_THERMAL, if (config.zoyaThermal) 1L else 0L)
             if (config.kanaBoost) {
-                if (config.performanceMode == "Gaming") {
-                    sendIoctl(CMD_KANA_TOUCH_BOOST_GAMING, 1L)
-                } else {
-                    sendIoctl(CMD_KANA_TOUCH_BOOST_BALANCED, 1L)
-                }
+                sendIoctl(CMD_KANA_TOUCH_BOOST_BALANCED, 1L)
             } else {
                 sendIoctl(CMD_KANA_TOUCH_BOOST_DISABLE, 1L)
             }
