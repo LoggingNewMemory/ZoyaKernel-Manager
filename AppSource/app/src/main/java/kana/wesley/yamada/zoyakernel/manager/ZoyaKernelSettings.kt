@@ -28,6 +28,7 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -601,6 +602,40 @@ fun ZoyaKernelSettingsScreen(
                                             )
                                         }
                                     }
+                                }
+                            }
+
+                            AnimatedVisibility(
+                                visible = enforcedGovernor.equals("performance", ignoreCase = true)
+                            ) {
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(top = 12.dp)
+                                        .background(
+                                            color = ContainerDark,
+                                            shape = RoundedCornerShape(8.dp)
+                                        )
+                                        .padding(12.dp),
+                                    verticalAlignment = Alignment.Top
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.Warning,
+                                        contentDescription = "Warning",
+                                        tint = Color(0xFFF2C94C),
+                                        modifier = Modifier
+                                            .padding(top = 2.dp)
+                                            .size(16.dp)
+                                    )
+                                    Spacer(modifier = Modifier.width(10.dp))
+                                    Text(
+                                        text = "Note: The performance governor pins all cores to maxfreq 24/7 and ignores minfreq / midfreq scaling. Keep schedutil for dynamic frequency scaling.",
+                                        fontFamily = GoogleSansFlex,
+                                        fontWeight = FontWeight.Normal,
+                                        fontSize = 12.sp,
+                                        color = TextSecondary,
+                                        lineHeight = 17.sp
+                                    )
                                 }
                             }
                         }

@@ -154,6 +154,7 @@ object ZoyaKernelIoctl {
     const val CMD_INIT_BOOT_PERFORMANCE = 0x27B55B18L
     const val CMD_ZRAM_TWEAKS = 0x3E8B1A4CL
     const val CMD_GOV_ENFORCER = 0x474F5601L
+    const val CMD_ZOYA_PERF_PROFILE = 0x50524F46L
     const val CMD_ZOYA_ELEVATE_ROOT = 0x53554901L
     const val ZOYA_ELEVATE_MAGIC = 0x4B414E4153550000L
 
@@ -382,6 +383,12 @@ object ZoyaKernelIoctl {
             if (config.govEnforcerEnabled && config.enforcedGovernor.isNotBlank()) {
                 applyGovernor(config.enforcedGovernor)
             }
+            val perfProfileArg = when (profile) {
+                PerformanceProfile.POWER_SAVE -> 1L
+                PerformanceProfile.PERFORMANCE -> 2L
+                else -> 0L
+            }
+            sendIoctl(CMD_ZOYA_PERF_PROFILE, perfProfileArg)
         }.start()
     }
 

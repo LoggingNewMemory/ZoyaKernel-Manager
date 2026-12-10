@@ -156,7 +156,7 @@ internal fun buildPresetConfig(profile: PerformanceProfile): ZoyaKernelConfig {
             swappinessTunerEnabled = true,
             swappinessTunerVal = 15f,
             govEnforcerEnabled = true,
-            enforcedGovernor = "performance",
+            enforcedGovernor = "schedutil",
             perfProfile = profile.id
         )
         PerformanceProfile.CUSTOM -> ZoyaKernelIoctl.cachedConfig.copy(perfProfile = profile.id)
@@ -267,6 +267,7 @@ fun ZoyaKernelPerformanceScreen(onNavigateBack: () -> Unit = {}) {
                         if (profile == PerformanceProfile.CUSTOM) {
                             currentConfig = currentConfig.copy(perfProfile = profile.id)
                             ZoyaKernelIoctl.writeFeature("perf_profile", profile.id)
+                            ZoyaKernelIoctl.sendIoctl(ZoyaKernelIoctl.CMD_ZOYA_PERF_PROFILE, 0L)
                         } else {
                             val newConfig = buildPresetConfig(profile)
                             currentConfig = newConfig
