@@ -385,7 +385,6 @@ fun ZoyaKernelSettingsScreen(
                             zramTweaks = it
                             ZoyaKernelIoctl.sendIoctl(ZoyaKernelIoctl.CMD_ZRAM_TWEAKS, if (it) 1L else 0L)
                             ZoyaKernelIoctl.writeFeature("zram_tweaks", if (it) "1" else "0")
-                            showRebootToast()
                         } catch (e: Throwable) {
                             android.util.Log.e("ZoyaKernelSettings", "Error toggling ZRAM Tweaks", e)
                         }
@@ -410,7 +409,6 @@ fun ZoyaKernelSettingsScreen(
                         onCheckedChange = { 
                             try {
                                 swappinessTunerEnabled = it
-                                showRebootToast()
                                 if (!it) {
                                     swappinessTunerVal = 30f
                                     ZoyaKernelIoctl.sendIoctl(ZoyaKernelIoctl.CMD_SWAPPINESS_TUNER, 30L)
@@ -479,7 +477,6 @@ fun ZoyaKernelSettingsScreen(
                                 if (it && enforcedGovernor.isNotBlank()) {
                                     ZoyaKernelIoctl.applyGovernor(enforcedGovernor)
                                 }
-                                showRebootToast()
                             } catch (e: Throwable) {
                                 android.util.Log.e("ZoyaKernelSettings", "Error toggling Governor Enforcer", e)
                             }
@@ -594,7 +591,6 @@ fun ZoyaKernelSettingsScreen(
                                                         enforcedGovernor = gov
                                                         ZoyaKernelIoctl.writeFeature("governor", gov)
                                                         ZoyaKernelIoctl.applyGovernor(gov)
-                                                        showRebootToast()
                                                     } catch (e: Throwable) {
                                                         android.util.Log.e("ZoyaKernelSettings", "Error setting governor $gov", e)
                                                     }
