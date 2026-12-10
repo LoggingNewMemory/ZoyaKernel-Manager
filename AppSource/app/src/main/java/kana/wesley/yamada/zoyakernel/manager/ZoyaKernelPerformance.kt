@@ -48,7 +48,6 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
@@ -199,49 +198,28 @@ fun ZoyaKernelPerformanceScreen(onNavigateBack: () -> Unit = {}) {
             .padding(horizontal = 24.dp, vertical = 32.dp)
     ) {
         // Header
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.padding(bottom = 8.dp)
-        ) {
-            Icon(
-                painter = painterResource(id = R.drawable.ic_comet),
-                contentDescription = "Comet Icon",
-                tint = Color.White,
-                modifier = Modifier.size(48.dp)
+        Column(modifier = Modifier.padding(bottom = 8.dp)) {
+            Text(
+                text = "ZoyaKernel Performance",
+                fontFamily = GoogleSansFlex,
+                fontWeight = FontWeight.Medium,
+                fontSize = 22.sp,
+                color = Color.White
             )
 
-            Spacer(modifier = Modifier.width(16.dp))
+            Spacer(modifier = Modifier.height(4.dp))
 
-            VerticalDivider(
-                color = Color.White,
-                modifier = Modifier
-                    .height(48.dp)
-                    .width(1.dp)
+            Text(
+                text = buildAnnotatedString {
+                    withStyle(SpanStyle(color = Color(0xFFE05A67))) { append("Performance ") }
+                    withStyle(SpanStyle(color = AccentSand)) { append("settings ") }
+                    withStyle(SpanStyle(color = Color.White)) { append("for embedded ") }
+                    withStyle(SpanStyle(color = AccentOlive)) { append("kernel system") }
+                },
+                fontFamily = GoogleSansFlex,
+                fontWeight = FontWeight.Light,
+                fontSize = 12.sp
             )
-
-            Spacer(modifier = Modifier.width(16.dp))
-
-            Column {
-                Text(
-                    text = "ZoyaKernel Performance",
-                    fontFamily = GoogleSansFlex,
-                    fontWeight = FontWeight.Medium,
-                    fontSize = 20.sp,
-                    color = Color.White
-                )
-
-                Text(
-                    text = buildAnnotatedString {
-                        withStyle(SpanStyle(color = Color(0xFFE05A67))) { append("Performance ") }
-                        withStyle(SpanStyle(color = AccentSand)) { append("settings ") }
-                        withStyle(SpanStyle(color = Color.White)) { append("for embedded ") }
-                        withStyle(SpanStyle(color = AccentOlive)) { append("kernel system") }
-                    },
-                    fontFamily = GoogleSansFlex,
-                    fontWeight = FontWeight.Light,
-                    fontSize = 12.sp
-                )
-            }
         }
 
         Spacer(modifier = Modifier.height(16.dp))

@@ -38,7 +38,6 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -127,51 +126,28 @@ fun ZoyaKernelSettingsScreen(
                 .padding(horizontal = 24.dp, vertical = 32.dp)
         ) {
             // Header
-            Column(modifier = Modifier.wrapContentWidth()) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.padding(bottom = 8.dp)
-                ) {
-                    Icon(
-                        painter = painterResource(id = R.drawable.ic_comet),
-                        contentDescription = "Comet Icon",
-                        tint = Color.White,
-                        modifier = Modifier.size(48.dp)
-                    )
-                    
-                    Spacer(modifier = Modifier.width(16.dp))
-                    
-                    VerticalDivider(
-                        color = Color.White,
-                        modifier = Modifier
-                            .height(48.dp)
-                            .width(1.dp)
-                    )
-                    
-                    Spacer(modifier = Modifier.width(16.dp))
-                    
-                    Column {
-                        Text(
-                            text = "ZoyaKernel Settings",
-                            fontFamily = GoogleSansFlex,
-                            fontWeight = FontWeight.Medium,
-                            fontSize = 20.sp,
-                            color = Color.White
-                        )
-                        
-                        Text(
-                            text = buildAnnotatedString {
-                                withStyle(SpanStyle(color = Color(0xFFE05A67))) { append("Customize ") }
-                                withStyle(SpanStyle(color = AccentSand)) { append("ZoyaKernel ") }
-                                withStyle(SpanStyle(color = Color.White)) { append("Built-In ") }
-                                withStyle(SpanStyle(color = AccentOlive)) { append("Driver") }
-                            },
-                            fontFamily = GoogleSansFlex,
-                            fontWeight = FontWeight.Light,
-                            fontSize = 12.sp
-                        )
-                    }
-                }
+            Column(modifier = Modifier.padding(bottom = 8.dp)) {
+                Text(
+                    text = "ZoyaKernel Settings",
+                    fontFamily = GoogleSansFlex,
+                    fontWeight = FontWeight.Medium,
+                    fontSize = 22.sp,
+                    color = Color.White
+                )
+
+                Spacer(modifier = Modifier.height(4.dp))
+
+                Text(
+                    text = buildAnnotatedString {
+                        withStyle(SpanStyle(color = Color(0xFFE05A67))) { append("Customize ") }
+                        withStyle(SpanStyle(color = AccentSand)) { append("ZoyaKernel ") }
+                        withStyle(SpanStyle(color = Color.White)) { append("Built-In ") }
+                        withStyle(SpanStyle(color = AccentOlive)) { append("Driver") }
+                    },
+                    fontFamily = GoogleSansFlex,
+                    fontWeight = FontWeight.Light,
+                    fontSize = 12.sp
+                )
             }
             
             Spacer(modifier = Modifier.height(16.dp))
