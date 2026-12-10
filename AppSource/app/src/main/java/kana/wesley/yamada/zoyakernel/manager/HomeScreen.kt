@@ -116,7 +116,7 @@ data class KernelDisplayInfo(
 fun DashboardScreen(
     onNavigateToSettings: () -> Unit = {},
     onNavigateToPerformance: () -> Unit = {},
-    onNavigateToRecomendedModules: () -> Unit = {},
+    onNavigateToRecommendedModules: () -> Unit = {},
     onNavigateToTerminal: () -> Unit = {},
     onNavigateToBootImageEditor: () -> Unit = {}
 ) {
@@ -632,7 +632,7 @@ fun DashboardScreen(
             Card(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clickable { onNavigateToRecomendedModules() },
+                    .clickable { onNavigateToRecommendedModules() },
                 shape = RoundedCornerShape(12.dp),
                 colors = CardDefaults.cardColors(containerColor = CardDark)
             ) {
@@ -642,7 +642,7 @@ fun DashboardScreen(
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = "Recomended Modules",
+                            text = "Recommended Modules",
                             fontFamily = GoogleSansFlex,
                             fontWeight = FontWeight.Medium,
                             fontSize = 16.sp,

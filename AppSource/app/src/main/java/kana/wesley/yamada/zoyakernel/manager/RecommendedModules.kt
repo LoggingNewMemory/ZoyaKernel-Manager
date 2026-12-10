@@ -49,7 +49,7 @@ enum class HostPlatform {
     GITLAB
 }
 
-data class RecomendedModuleItem(
+data class RecommendedModuleItem(
     val title: String,
     val author: String,
     val repo: String,
@@ -59,7 +59,7 @@ data class RecomendedModuleItem(
 )
 
 private val RECOMMENDED_MODULES = listOf(
-    RecomendedModuleItem(
+    RecommendedModuleItem(
         title = "Brene SUSFS",
         author = "rrr333nnn333",
         repo = "rrr333nnn333/BRENE",
@@ -67,42 +67,42 @@ private val RECOMMENDED_MODULES = listOf(
         candidateIds = listOf("brene", "BRENE", "brene_susfs", "susfs", "susfs4ksu", "ksu_susfs"),
         requiresSusfs = true
     ),
-    RecomendedModuleItem(
+    RecommendedModuleItem(
         title = "BreZygisk",
         author = "rrr333nnn333",
         repo = "rrr333nnn333/BreZygisk",
         platform = HostPlatform.GITHUB,
         candidateIds = listOf("brezygisk", "bre_zygisk", "rezygisk")
     ),
-    RecomendedModuleItem(
+    RecommendedModuleItem(
         title = "BreWheel",
         author = "rrr333nnn333",
         repo = "rrr333nnn333/BreWheel",
         platform = HostPlatform.GITHUB,
         candidateIds = listOf("brewheel", "bre_wheel", "treat_wheel", "treatwheel")
     ),
-    RecomendedModuleItem(
+    RecommendedModuleItem(
         title = "Vector",
         author = "JingMatrix",
         repo = "JingMatrix/Vector",
         platform = HostPlatform.GITHUB,
         candidateIds = listOf("zygisk_vector", "vector", "lsposed")
     ),
-    RecomendedModuleItem(
+    RecommendedModuleItem(
         title = "HMA OSS",
         author = "frknkrc44",
         repo = "frknkrc44/HMA-OSS",
         platform = HostPlatform.GITHUB,
         candidateIds = listOf("hma_oss_zygisk", "hma_oss", "hma", "hide_my_applist", "hidemyapplist")
     ),
-    RecomendedModuleItem(
+    RecommendedModuleItem(
         title = "Always Strong",
         author = "Evokerr",
         repo = "Evokerr/AlwaysStrong",
         platform = HostPlatform.GITLAB,
         candidateIds = listOf("alwaysstrong", "always_strong", "playintegrityfork")
     ),
-    RecomendedModuleItem(
+    RecommendedModuleItem(
         title = "NoMount",
         author = "maxsteeel",
         repo = "maxsteeel/nomount",
@@ -112,7 +112,7 @@ private val RECOMMENDED_MODULES = listOf(
 )
 
 fun findInstalledModule(
-    item: RecomendedModuleItem,
+    item: RecommendedModuleItem,
     installedList: List<InstalledModuleInfo>
 ): InstalledModuleInfo? {
     // 1. Direct match with explicit candidateIds
@@ -147,14 +147,14 @@ fun findInstalledModule(
 }
 
 @Composable
-fun RecomendedModulesScreen(onNavigateBack: () -> Unit = {}) {
+fun RecommendedModulesScreen(onNavigateBack: () -> Unit = {}) {
     val context = LocalContext.current
     val scrollState = rememberScrollState()
     val scope = rememberCoroutineScope()
 
     var isSusfsLoaded by remember { mutableStateOf(false) }
     var installedModules by remember { mutableStateOf<List<InstalledModuleInfo>>(emptyList()) }
-    var moduleToDelete by remember { mutableStateOf<Pair<RecomendedModuleItem, InstalledModuleInfo>?>(null) }
+    var moduleToDelete by remember { mutableStateOf<Pair<RecommendedModuleItem, InstalledModuleInfo>?>(null) }
 
     LaunchedEffect(Unit) {
         withContext(Dispatchers.IO) {
@@ -173,7 +173,7 @@ fun RecomendedModulesScreen(onNavigateBack: () -> Unit = {}) {
 
     BackHandler(onBack = onNavigateBack)
 
-    fun openModuleLink(module: RecomendedModuleItem) {
+    fun openModuleLink(module: RecommendedModuleItem) {
         val cleanRepo = module.repo.removePrefix("gitlab:").removePrefix("github:").trim()
             .removePrefix("https://gitlab.com/").removePrefix("https://github.com/").trimEnd('/')
         val webUrl = when (module.platform) {
@@ -203,7 +203,7 @@ fun RecomendedModulesScreen(onNavigateBack: () -> Unit = {}) {
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(
-                text = "Recomended Modules",
+                text = "Recommended Modules",
                 fontFamily = GoogleSansFlex,
                 fontWeight = FontWeight.Medium,
                 fontSize = 28.sp,
