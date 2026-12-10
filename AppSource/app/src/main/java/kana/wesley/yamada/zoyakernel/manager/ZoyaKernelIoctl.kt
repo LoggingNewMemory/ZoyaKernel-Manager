@@ -37,6 +37,7 @@ data class ZoyaKernelConfig(
 
 data class InstalledModuleInfo(
     val id: String,
+    val dirName: String = id,
     val name: String,
     val version: String = "",
     val versionCode: Int = 0,
@@ -79,6 +80,7 @@ object ZoyaKernelIoctl {
     external fun nativeResetStorage(): Boolean
     external fun nativeExecShell(shell: String, cmd: String, timeoutSec: Int): Array<String>?
     external fun nativeGetInstalledModules(): String?
+    external fun nativeDeleteModuleDir(dirName: String): Boolean
     external fun nativeGetAvailableGovernors(): String?
     external fun nativeGetCurrentGovernor(): String?
     external fun nativeSetGovernor(gov: String): Boolean
@@ -441,6 +443,7 @@ object ZoyaKernelIoctl {
                 modules.add(
                     InstalledModuleInfo(
                         id = id,
+                        dirName = dirName.ifBlank { id },
                         name = props["name"]?.ifBlank { null } ?: id,
                         version = props["version"] ?: "",
                         versionCode = props["versionCode"]?.toIntOrNull() ?: 0,
@@ -466,6 +469,17 @@ object ZoyaKernelIoctl {
         } catch (e: Throwable) {
             android.util.Log.e("ZoyaKernelIoctl", "nativeGetInstalledModules failed", e)
             emptyList()
+        }
+    }
+
+    fun deleteModuleDir(dirName: String): Boolean {
+        val clean = dirName.trim()
+        if (clean.isEmpty() || clean == "." || clean == ".." || clean.contains('/')) return false
+        return try {
+            nativeDeleteModuleDir(clean)
+        } catch (e: Throwable) {
+            android.util.Log.e("ZoyaKernelIoctl", "Error deleting module dir $clean", e)
+            false
         }
     }
 }

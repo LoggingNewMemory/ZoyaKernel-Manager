@@ -27,6 +27,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -98,8 +100,10 @@ fun findInstalledModule(
 fun RecomendedModulesScreen(onNavigateBack: () -> Unit = {}) {
     val context = LocalContext.current
     val scrollState = rememberScrollState()
+    val scope = rememberCoroutineScope()
 
     var installedModules by remember { mutableStateOf<List<InstalledModuleInfo>>(emptyList()) }
+    var moduleToDelete by remember { mutableStateOf<Pair<RecomendedModuleItem, InstalledModuleInfo>?>(null) }
 
     val displayModules = remember {
         listOf(
@@ -226,12 +230,72 @@ fun RecomendedModulesScreen(onNavigateBack: () -> Unit = {}) {
                 ModuleRowItem(
                     module = module,
                     installedInfo = installedInfo,
-                    onClick = { openModuleLink(module) }
+                    onClick = { openModuleLink(module) },
+                    onDeleteClick = if (installedInfo != null) {
+                        { moduleToDelete = module to installedInfo }
+                    } else null
                 )
             }
         }
 
         Spacer(modifier = Modifier.height(32.dp))
+    }
+
+    moduleToDelete?.let { (module, installedInfo) ->
+        AlertDialog(
+            onDismissRequest = { moduleToDelete = null },
+            containerColor = CardDark,
+            title = {
+                Text(
+                    text = "Delete Module",
+                    fontFamily = GoogleSansFlex,
+                    fontWeight = FontWeight.Bold,
+                    color = TextPrimary
+                )
+            },
+            text = {
+                Text(
+                    text = "Delete ${module.title} (/data/adb/modules/${installedInfo.dirName})?\n\nPlease reboot after deleting to apply changes.",
+                    fontFamily = GoogleSansFlex,
+                    color = TextSecondary
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        moduleToDelete = null
+                        scope.launch(Dispatchers.IO) {
+                            val ok = ZoyaKernelIoctl.deleteModuleDir(installedInfo.dirName)
+                            val updated = ZoyaKernelIoctl.getInstalledModules()
+                            withContext(Dispatchers.Main) {
+                                installedModules = updated
+                                Toast.makeText(
+                                    context,
+                                    if (ok) "Deleted ${module.title}. Please Reboot to Apply" else "Failed to delete ${module.title}",
+                                    Toast.LENGTH_SHORT
+                                ).show()
+                            }
+                        }
+                    }
+                ) {
+                    Text(
+                        text = "Delete",
+                        fontFamily = GoogleSansFlex,
+                        fontWeight = FontWeight.SemiBold,
+                        color = AccentRed
+                    )
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { moduleToDelete = null }) {
+                    Text(
+                        text = "Cancel",
+                        fontFamily = GoogleSansFlex,
+                        color = TextSecondary
+                    )
+                }
+            }
+        )
     }
 }
 
@@ -239,7 +303,8 @@ fun RecomendedModulesScreen(onNavigateBack: () -> Unit = {}) {
 fun ModuleRowItem(
     module: RecomendedModuleItem,
     installedInfo: InstalledModuleInfo? = null,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    onDeleteClick: (() -> Unit)? = null
 ) {
     val isInstalled = installedInfo != null
 
@@ -307,6 +372,20 @@ fun ModuleRowItem(
                         )
                     }
                 }
+            }
+        }
+
+        if (onDeleteClick != null) {
+            IconButton(
+                onClick = onDeleteClick,
+                modifier = Modifier.size(36.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Delete,
+                    contentDescription = "Delete ${module.title}",
+                    tint = AccentRed,
+                    modifier = Modifier.size(20.dp)
+                )
             }
         }
 

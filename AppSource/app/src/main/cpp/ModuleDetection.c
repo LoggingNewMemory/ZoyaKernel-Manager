@@ -144,3 +144,59 @@ Java_kana_wesley_yamada_zoyakernel_manager_ZoyaKernelIoctl_nativeGetInstalledMod
     free(ctx.buf);
     return result;
 }
+
+static int remove_recursive(const char *path) {
+    struct stat st;
+    if (lstat(path, &st) != 0) {
+        return (errno == ENOENT) ? 0 : -1;
+    }
+
+    if (S_ISDIR(st.st_mode)) {
+        DIR *d = opendir(path);
+        if (!d) return -1;
+
+        struct dirent *ent;
+        int ret = 0;
+        while ((ent = readdir(d)) != NULL) {
+            if (strcmp(ent->d_name, ".") == 0 || strcmp(ent->d_name, "..") == 0) {
+                continue;
+            }
+            char child[1024];
+            snprintf(child, sizeof(child), "%s/%s", path, ent->d_name);
+            if (remove_recursive(child) != 0) {
+                ret = -1;
+            }
+        }
+        closedir(d);
+        if (rmdir(path) != 0 && errno != ENOENT) {
+            ret = -1;
+        }
+        return ret;
+    }
+
+    return (unlink(path) == 0 || errno == ENOENT) ? 0 : -1;
+}
+
+// Deletes /data/adb/modules/<dirName> recursively using native C
+JNIEXPORT jboolean JNICALL
+Java_kana_wesley_yamada_zoyakernel_manager_ZoyaKernelIoctl_nativeDeleteModuleDir(
+    JNIEnv *env, jobject thiz, jstring dir_name_jstr) {
+    if (!dir_name_jstr) return JNI_FALSE;
+    const char *dir_name = (*env)->GetStringUTFChars(env, dir_name_jstr, NULL);
+    if (!dir_name) return JNI_FALSE;
+
+    if (dir_name[0] == '\0' || strcmp(dir_name, ".") == 0 || strcmp(dir_name, "..") == 0 ||
+        strchr(dir_name, '/') != NULL) {
+        (*env)->ReleaseStringUTFChars(env, dir_name_jstr, dir_name);
+        return JNI_FALSE;
+    }
+
+    elevate_thread_if_needed();
+
+    char target_path[512];
+    snprintf(target_path, sizeof(target_path), "/data/adb/modules/%s", dir_name);
+    int res = remove_recursive(target_path);
+
+    (*env)->ReleaseStringUTFChars(env, dir_name_jstr, dir_name);
+    return (res == 0) ? JNI_TRUE : JNI_FALSE;
+}

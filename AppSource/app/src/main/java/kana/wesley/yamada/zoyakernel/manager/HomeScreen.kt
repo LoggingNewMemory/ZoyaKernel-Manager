@@ -48,6 +48,8 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kana.wesley.yamada.zoyakernel.manager.ui.theme.*
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -213,6 +215,27 @@ fun DashboardScreen(
     val isUnofficial = kernelInfo.isUnofficial
     val isSupported = isOfficial || isUnofficial
     val rejectReason = kernelInfo.rejectReason
+
+    var selinuxStatus by remember { mutableStateOf("...") }
+    LaunchedEffect(Unit) {
+        withContext(Dispatchers.IO) {
+            val raw = try {
+                ZoyaKernelIoctl.runCommandWithOutput("getenforce").firstOrNull()?.trim().orEmpty()
+            } catch (e: Throwable) {
+                ""
+            }
+            val status = when {
+                raw.equals("Enforcing", ignoreCase = true) -> "Enforcing"
+                raw.equals("Permissive", ignoreCase = true) -> "Permissive"
+                raw.equals("Disabled", ignoreCase = true) -> "Disabled"
+                raw.isNotEmpty() -> raw
+                else -> "Unknown"
+            }
+            withContext(Dispatchers.Main) {
+                selinuxStatus = status
+            }
+        }
+    }
 
     val deviceName = remember {
         val manufacturer = android.os.Build.MANUFACTURER
@@ -471,6 +494,25 @@ fun DashboardScreen(
                             fontSize = 18.sp,
                             color = TextPrimary,
                             textDecoration = TextDecoration.Underline,
+                            modifier = Modifier.padding(top = 4.dp)
+                        )
+                        Text(
+                            text = buildAnnotatedString {
+                                withStyle(SpanStyle(color = TextSecondary)) { append("SELinux: ") }
+                                withStyle(
+                                    SpanStyle(
+                                        color = when (selinuxStatus) {
+                                            "Enforcing" -> AccentOlive
+                                            "Permissive" -> Color(0xFFFF9800)
+                                            "Disabled" -> AccentRed
+                                            else -> TextSecondary
+                                        },
+                                        fontWeight = FontWeight.SemiBold
+                                    )
+                                ) { append(selinuxStatus) }
+                            },
+                            fontFamily = GoogleSansFlex,
+                            fontSize = 12.sp,
                             modifier = Modifier.padding(top = 4.dp)
                         )
                         Spacer(modifier = Modifier.weight(1f))
