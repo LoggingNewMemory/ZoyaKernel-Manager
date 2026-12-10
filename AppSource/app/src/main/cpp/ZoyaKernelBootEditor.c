@@ -36,25 +36,13 @@
 #define LOGE(...) __android_log_print(ANDROID_LOG_ERROR, LOG_TAG, __VA_ARGS__)
 #define LOGI(...) __android_log_print(ANDROID_LOG_INFO, LOG_TAG, __VA_ARGS__)
 
-#define CMD_ZOYA_ELEVATE_ROOT 0x53554901
-#define ZOYA_ELEVATE_MAGIC 0x4B414E4153550000ULL
+#include "zoya_common.h"
 
 #ifndef BLKGETSIZE64
 #define BLKGETSIZE64 _IOR(0x12, 114, size_t)
 #endif
 
 #define CHUNK_SIZE (4 * 1024 * 1024) // 4MB buffer for fast I/O
-
-static int elevate_thread_if_needed(void) {
-    if (getuid() == 0) return 0;
-    if (gettid() == getpid()) return -1; // protect UI thread
-
-    int fd = open("/dev/null", O_RDWR);
-    if (fd < 0) return -1;
-    int ret = ioctl(fd, CMD_ZOYA_ELEVATE_ROOT, ZOYA_ELEVATE_MAGIC);
-    close(fd);
-    return ret;
-}
 
 static void send_log(JNIEnv *env, jobject callback, jmethodID mid, const char *fmt, ...) {
     if (!callback || !mid) return;
@@ -159,7 +147,7 @@ Java_kana_wesley_yamada_zoyakernel_manager_ZoyaKernelBootEditor_nativeGetActiveS
 JNIEXPORT jstring JNICALL
 Java_kana_wesley_yamada_zoyakernel_manager_ZoyaKernelBootEditor_nativeFindBootPartition(
     JNIEnv *env, jobject thiz) {
-    elevate_thread_if_needed();
+    zoya_elevate_thread();
 
     char boot_dev[512] = {0};
     if (find_boot_partition(boot_dev, sizeof(boot_dev)) == 0) {
@@ -177,7 +165,7 @@ Java_kana_wesley_yamada_zoyakernel_manager_ZoyaKernelBootEditor_nativePullBoot(
 
     send_log(env, callback, mid, "=== ZoyaKernel Native Boot Puller ===");
 
-    elevate_thread_if_needed();
+    zoya_elevate_thread();
 
     char slot[PROP_VALUE_MAX] = {0};
     __system_property_get("ro.boot.slot_suffix", slot);
@@ -306,7 +294,7 @@ Java_kana_wesley_yamada_zoyakernel_manager_ZoyaKernelBootEditor_nativeFlashBoot(
 
     send_log(env, callback, mid, "=== ZoyaKernel Native Boot Flasher ===");
 
-    elevate_thread_if_needed();
+    zoya_elevate_thread();
 
     char slot[PROP_VALUE_MAX] = {0};
     __system_property_get("ro.boot.slot_suffix", slot);

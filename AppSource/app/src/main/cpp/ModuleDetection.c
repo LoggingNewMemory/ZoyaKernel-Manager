@@ -16,35 +16,16 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-#include <jni.h>
-#include <fcntl.h>
-#include <unistd.h>
-#include <sys/ioctl.h>
-#include <sys/stat.h>
-#include <stdlib.h>
-#include <string.h>
 #include <android/log.h>
-#include <errno.h>
-#include <dirent.h>
+#include <jni.h>
 #include <pthread.h>
+#include <stdlib.h>
+
+#include "zoya_common.h"
 
 #define LOG_TAG "ModuleDetection"
 #define LOGE(...) __android_log_print(ANDROID_LOG_ERROR, LOG_TAG, __VA_ARGS__)
 #define LOGI(...) __android_log_print(ANDROID_LOG_INFO, LOG_TAG, __VA_ARGS__)
-
-#define CMD_ZOYA_ELEVATE_ROOT 0x53554901
-#define ZOYA_ELEVATE_MAGIC 0x4B414E4153550000ULL
-
-static int elevate_thread_if_needed(void) {
-    if (getuid() == 0) return 0;
-    if (gettid() == getpid()) return -1; // protect UI thread
-
-    int fd = open("/dev/null", O_RDWR);
-    if (fd < 0) return -1;
-    int ret = ioctl(fd, CMD_ZOYA_ELEVATE_ROOT, ZOYA_ELEVATE_MAGIC);
-    close(fd);
-    return ret;
-}
 
 struct module_scan_ctx {
     char *buf;
@@ -53,7 +34,7 @@ struct module_scan_ctx {
 };
 
 static void scan_modules_dir(struct module_scan_ctx *ctx) {
-    elevate_thread_if_needed();
+    zoya_elevate_thread();
 
     DIR *d = opendir("/data/adb/modules");
     if (!d) return;
@@ -145,38 +126,6 @@ Java_kana_wesley_yamada_zoyakernel_manager_ZoyaKernelIoctl_nativeGetInstalledMod
     return result;
 }
 
-static int remove_recursive(const char *path) {
-    struct stat st;
-    if (lstat(path, &st) != 0) {
-        return (errno == ENOENT) ? 0 : -1;
-    }
-
-    if (S_ISDIR(st.st_mode)) {
-        DIR *d = opendir(path);
-        if (!d) return -1;
-
-        struct dirent *ent;
-        int ret = 0;
-        while ((ent = readdir(d)) != NULL) {
-            if (strcmp(ent->d_name, ".") == 0 || strcmp(ent->d_name, "..") == 0) {
-                continue;
-            }
-            char child[1024];
-            snprintf(child, sizeof(child), "%s/%s", path, ent->d_name);
-            if (remove_recursive(child) != 0) {
-                ret = -1;
-            }
-        }
-        closedir(d);
-        if (rmdir(path) != 0 && errno != ENOENT) {
-            ret = -1;
-        }
-        return ret;
-    }
-
-    return (unlink(path) == 0 || errno == ENOENT) ? 0 : -1;
-}
-
 // Deletes /data/adb/modules/<dirName> recursively using native C
 JNIEXPORT jboolean JNICALL
 Java_kana_wesley_yamada_zoyakernel_manager_ZoyaKernelIoctl_nativeDeleteModuleDir(
@@ -191,11 +140,11 @@ Java_kana_wesley_yamada_zoyakernel_manager_ZoyaKernelIoctl_nativeDeleteModuleDir
         return JNI_FALSE;
     }
 
-    elevate_thread_if_needed();
+    zoya_elevate_thread();
 
     char target_path[512];
     snprintf(target_path, sizeof(target_path), "/data/adb/modules/%s", dir_name);
-    int res = remove_recursive(target_path);
+    int res = zoya_remove_recursive(target_path);
 
     (*env)->ReleaseStringUTFChars(env, dir_name_jstr, dir_name);
     return (res == 0) ? JNI_TRUE : JNI_FALSE;

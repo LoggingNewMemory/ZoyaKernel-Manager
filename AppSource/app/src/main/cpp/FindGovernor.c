@@ -16,38 +16,20 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-#include <jni.h>
-#include <fcntl.h>
-#include <unistd.h>
-#include <sys/ioctl.h>
-#include <sys/stat.h>
-#include <stdlib.h>
-#include <string.h>
 #include <android/log.h>
-#include <errno.h>
+#include <jni.h>
+#include <stdlib.h>
+
+#include "zoya_common.h"
 
 #define LOG_TAG "FindGovernor"
 #define LOGE(...) __android_log_print(ANDROID_LOG_ERROR, LOG_TAG, __VA_ARGS__)
 #define LOGI(...) __android_log_print(ANDROID_LOG_INFO, LOG_TAG, __VA_ARGS__)
 
-#define CMD_ZOYA_ELEVATE_ROOT 0x53554901
-#define ZOYA_ELEVATE_MAGIC 0x4B414E4153550000ULL
-
-static int elevate_thread_if_needed(void) {
-    if (getuid() == 0) return 0;
-    if (gettid() == getpid()) return -1; // protect UI thread
-
-    int fd = open("/dev/null", O_RDWR);
-    if (fd < 0) return -1;
-    int ret = ioctl(fd, CMD_ZOYA_ELEVATE_ROOT, ZOYA_ELEVATE_MAGIC);
-    close(fd);
-    return ret;
-}
-
 // Reads scaling_available_governors directly from sysfs policy0
 JNIEXPORT jstring JNICALL
 Java_kana_wesley_yamada_zoyakernel_manager_ZoyaKernelIoctl_nativeGetAvailableGovernors(JNIEnv *env, jobject thiz) {
-    elevate_thread_if_needed();
+    zoya_elevate_thread();
 
     char buf[512] = {0};
     int fd = open("/sys/devices/system/cpu/cpufreq/policy0/scaling_available_governors", O_RDONLY);
@@ -66,7 +48,7 @@ Java_kana_wesley_yamada_zoyakernel_manager_ZoyaKernelIoctl_nativeGetAvailableGov
 // Reads current scaling_governor directly from sysfs policy0
 JNIEXPORT jstring JNICALL
 Java_kana_wesley_yamada_zoyakernel_manager_ZoyaKernelIoctl_nativeGetCurrentGovernor(JNIEnv *env, jobject thiz) {
-    elevate_thread_if_needed();
+    zoya_elevate_thread();
 
     char buf[64] = {0};
     int fd = open("/sys/devices/system/cpu/cpufreq/policy0/scaling_governor", O_RDONLY);
@@ -91,7 +73,7 @@ Java_kana_wesley_yamada_zoyakernel_manager_ZoyaKernelIoctl_nativeSetGovernor(JNI
     const char *gov = (*env)->GetStringUTFChars(env, gov_jstr, NULL);
     if (!gov) return JNI_FALSE;
 
-    elevate_thread_if_needed();
+    zoya_elevate_thread();
 
     char write_buf[64];
     snprintf(write_buf, sizeof(write_buf), "%s\n", gov);

@@ -23,19 +23,15 @@ import android.net.Uri
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
@@ -58,7 +54,61 @@ data class RecomendedModuleItem(
     val author: String,
     val repo: String,
     val platform: HostPlatform = HostPlatform.GITHUB,
-    val candidateIds: List<String> = emptyList()
+    val candidateIds: List<String> = emptyList(),
+    val requiresSusfs: Boolean = false
+)
+
+private val RECOMMENDED_MODULES = listOf(
+    RecomendedModuleItem(
+        title = "Brene SUSFS",
+        author = "rrr333nnn333",
+        repo = "rrr333nnn333/BRENE",
+        platform = HostPlatform.GITHUB,
+        candidateIds = listOf("brene", "BRENE", "brene_susfs", "susfs", "susfs4ksu", "ksu_susfs"),
+        requiresSusfs = true
+    ),
+    RecomendedModuleItem(
+        title = "BreZygisk",
+        author = "rrr333nnn333",
+        repo = "rrr333nnn333/BreZygisk",
+        platform = HostPlatform.GITHUB,
+        candidateIds = listOf("brezygisk", "bre_zygisk", "rezygisk")
+    ),
+    RecomendedModuleItem(
+        title = "BreWheel",
+        author = "rrr333nnn333",
+        repo = "rrr333nnn333/BreWheel",
+        platform = HostPlatform.GITHUB,
+        candidateIds = listOf("brewheel", "bre_wheel", "treat_wheel", "treatwheel")
+    ),
+    RecomendedModuleItem(
+        title = "Vector",
+        author = "JingMatrix",
+        repo = "JingMatrix/Vector",
+        platform = HostPlatform.GITHUB,
+        candidateIds = listOf("zygisk_vector", "vector", "lsposed")
+    ),
+    RecomendedModuleItem(
+        title = "HMA OSS",
+        author = "frknkrc44",
+        repo = "frknkrc44/HMA-OSS",
+        platform = HostPlatform.GITHUB,
+        candidateIds = listOf("hma_oss_zygisk", "hma_oss", "hma", "hide_my_applist", "hidemyapplist")
+    ),
+    RecomendedModuleItem(
+        title = "Always Strong",
+        author = "Evokerr",
+        repo = "Evokerr/AlwaysStrong",
+        platform = HostPlatform.GITLAB,
+        candidateIds = listOf("alwaysstrong", "always_strong", "playintegrityfork")
+    ),
+    RecomendedModuleItem(
+        title = "NoMount",
+        author = "maxsteeel",
+        repo = "maxsteeel/nomount",
+        platform = HostPlatform.GITHUB,
+        candidateIds = listOf("nomount", "no_mount")
+    )
 )
 
 fun findInstalledModule(
@@ -106,60 +156,6 @@ fun RecomendedModulesScreen(onNavigateBack: () -> Unit = {}) {
     var installedModules by remember { mutableStateOf<List<InstalledModuleInfo>>(emptyList()) }
     var moduleToDelete by remember { mutableStateOf<Pair<RecomendedModuleItem, InstalledModuleInfo>?>(null) }
 
-    val allModules = remember {
-        listOf(
-            RecomendedModuleItem(
-                title = "Brene SUSFS",
-                author = "rrr333nnn333",
-                repo = "rrr333nnn333/BRENE",
-                platform = HostPlatform.GITHUB,
-                candidateIds = listOf("brene", "BRENE", "brene_susfs", "susfs", "susfs4ksu", "ksu_susfs")
-            ),
-            RecomendedModuleItem(
-                title = "BreZygisk",
-                author = "rrr333nnn333",
-                repo = "rrr333nnn333/BreZygisk",
-                platform = HostPlatform.GITHUB,
-                candidateIds = listOf("brezygisk", "bre_zygisk", "rezygisk")
-            ),
-            RecomendedModuleItem(
-                title = "BreWheel",
-                author = "rrr333nnn333",
-                repo = "rrr333nnn333/BreWheel",
-                platform = HostPlatform.GITHUB,
-                candidateIds = listOf("brewheel", "bre_wheel", "treat_wheel", "treatwheel")
-            ),
-            RecomendedModuleItem(
-                title = "Vector",
-                author = "JingMatrix",
-                repo = "JingMatrix/Vector",
-                platform = HostPlatform.GITHUB,
-                candidateIds = listOf("zygisk_vector", "vector", "lsposed")
-            ),
-            RecomendedModuleItem(
-                title = "HMA OSS",
-                author = "frknkrc44",
-                repo = "frknkrc44/HMA-OSS",
-                platform = HostPlatform.GITHUB,
-                candidateIds = listOf("hma_oss_zygisk", "hma_oss", "hma", "hide_my_applist", "hidemyapplist")
-            ),
-            RecomendedModuleItem(
-                title = "Always Strong",
-                author = "Evokerr",
-                repo = "Evokerr/AlwaysStrong",
-                platform = HostPlatform.GITLAB,
-                candidateIds = listOf("alwaysstrong", "always_strong", "playintegrityfork")
-            ),
-            RecomendedModuleItem(
-                title = "NoMount",
-                author = "maxsteeel",
-                repo = "maxsteeel/nomount",
-                platform = HostPlatform.GITHUB,
-                candidateIds = listOf("nomount", "no_mount")
-            )
-        )
-    }
-
     LaunchedEffect(Unit) {
         withContext(Dispatchers.IO) {
             val susfsLoaded = ZoyaKernelIoctl.isSusfsLoaded()
@@ -172,11 +168,7 @@ fun RecomendedModulesScreen(onNavigateBack: () -> Unit = {}) {
     }
 
     val displayModules = remember(isSusfsLoaded) {
-        if (isSusfsLoaded) {
-            allModules
-        } else {
-            allModules.filterNot { it.title.equals("Brene SUSFS", ignoreCase = true) || it.repo.contains("BRENE", ignoreCase = true) }
-        }
+        RECOMMENDED_MODULES.filter { !it.requiresSusfs || isSusfsLoaded }
     }
 
     BackHandler(onBack = onNavigateBack)
@@ -188,13 +180,11 @@ fun RecomendedModulesScreen(onNavigateBack: () -> Unit = {}) {
             HostPlatform.GITHUB -> "https://github.com/$cleanRepo/releases"
             HostPlatform.GITLAB -> "https://gitlab.com/$cleanRepo/-/releases"
         }
-        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(webUrl)).apply {
-            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        }
         try {
+            val intent = Intent(Intent.ACTION_VIEW, Uri.parse(webUrl))
             context.startActivity(intent)
         } catch (e: Exception) {
-            Toast.makeText(context, "Cannot open browser: ${e.message}", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, "Unable to open link", Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -246,9 +236,12 @@ fun RecomendedModulesScreen(onNavigateBack: () -> Unit = {}) {
             displayModules.forEach { module ->
                 val installedInfo = findInstalledModule(module, installedModules)
                 ModuleRowItem(
-                    module = module,
-                    installedInfo = installedInfo,
-                    onClick = { openModuleLink(module) },
+                    title = module.title,
+                    author = module.author,
+                    isInstalled = installedInfo != null,
+                    installedVersion = installedInfo?.version,
+                    isDisabled = installedInfo?.enabled == false,
+                    onOpenClick = { openModuleLink(module) },
                     onDeleteClick = if (installedInfo != null) {
                         { moduleToDelete = module to installedInfo }
                     } else null
@@ -260,163 +253,26 @@ fun RecomendedModulesScreen(onNavigateBack: () -> Unit = {}) {
     }
 
     moduleToDelete?.let { (module, installedInfo) ->
-        AlertDialog(
-            onDismissRequest = { moduleToDelete = null },
-            containerColor = CardDark,
-            title = {
-                Text(
-                    text = "Delete Module",
-                    fontFamily = GoogleSansFlex,
-                    fontWeight = FontWeight.Bold,
-                    color = TextPrimary
-                )
-            },
-            text = {
-                Text(
-                    text = "Delete ${module.title} (/data/adb/modules/${installedInfo.dirName})?\n\nPlease reboot after deleting to apply changes.",
-                    fontFamily = GoogleSansFlex,
-                    color = TextSecondary
-                )
-            },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        moduleToDelete = null
-                        scope.launch(Dispatchers.IO) {
-                            val ok = ZoyaKernelIoctl.deleteModuleDir(installedInfo.dirName)
-                            val updated = ZoyaKernelIoctl.getInstalledModules()
-                            withContext(Dispatchers.Main) {
-                                installedModules = updated
-                                Toast.makeText(
-                                    context,
-                                    if (ok) "Deleted ${module.title}. Please Reboot to Apply" else "Failed to delete ${module.title}",
-                                    Toast.LENGTH_SHORT
-                                ).show()
-                            }
-                        }
+        ZoyaConfirmDialog(
+            title = "Delete Module",
+            message = "Delete ${module.title} (/data/adb/modules/${installedInfo.dirName})?\n\nPlease reboot after deleting to apply changes.",
+            confirmText = "Delete",
+            onDismiss = { moduleToDelete = null },
+            onConfirm = {
+                moduleToDelete = null
+                scope.launch(Dispatchers.IO) {
+                    val ok = ZoyaKernelIoctl.deleteModuleDir(installedInfo.dirName)
+                    val updated = ZoyaKernelIoctl.getInstalledModules()
+                    withContext(Dispatchers.Main) {
+                        installedModules = updated
+                        Toast.makeText(
+                            context,
+                            if (ok) "Deleted ${module.title}. Please Reboot to Apply" else "Failed to delete ${module.title}",
+                            Toast.LENGTH_SHORT
+                        ).show()
                     }
-                ) {
-                    Text(
-                        text = "Delete",
-                        fontFamily = GoogleSansFlex,
-                        fontWeight = FontWeight.SemiBold,
-                        color = AccentRed
-                    )
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { moduleToDelete = null }) {
-                    Text(
-                        text = "Cancel",
-                        fontFamily = GoogleSansFlex,
-                        color = TextSecondary
-                    )
                 }
             }
         )
-    }
-}
-
-@Composable
-fun ModuleRowItem(
-    module: RecomendedModuleItem,
-    installedInfo: InstalledModuleInfo? = null,
-    onClick: () -> Unit,
-    onDeleteClick: (() -> Unit)? = null
-) {
-    val isInstalled = installedInfo != null
-
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable { onClick() }
-            .padding(vertical = 6.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Column(modifier = Modifier.weight(1f)) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Text(
-                    text = module.title,
-                    fontFamily = GoogleSansFlex,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 20.sp,
-                    color = Color.White
-                )
-
-                if (isInstalled) {
-                    Icon(
-                        painter = painterResource(id = R.drawable.ic_ok),
-                        contentDescription = "Installed",
-                        tint = Color.Unspecified,
-                        modifier = Modifier.size(20.dp)
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.height(4.dp))
-
-            Text(
-                text = "By: ${module.author}",
-                fontFamily = GoogleSansFlex,
-                fontWeight = FontWeight.Normal,
-                fontSize = 12.sp,
-                color = Color(0xFF9E9E9E)
-            )
-
-            if (isInstalled) {
-                Spacer(modifier = Modifier.height(2.dp))
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    val versionText = installedInfo?.version?.takeIf { it.isNotBlank() } ?: "Unknown"
-                    Text(
-                        text = "Version: $versionText",
-                        fontFamily = GoogleSansFlex,
-                        fontWeight = FontWeight.Medium,
-                        fontSize = 12.sp,
-                        color = AccentOlive
-                    )
-                    if (installedInfo?.enabled == false) {
-                        Text(
-                            text = "(Disabled)",
-                            fontFamily = GoogleSansFlex,
-                            fontWeight = FontWeight.Normal,
-                            fontSize = 11.sp,
-                            color = Color(0xFFE05A67)
-                        )
-                    }
-                }
-            }
-        }
-
-        if (onDeleteClick != null) {
-            IconButton(
-                onClick = onDeleteClick,
-                modifier = Modifier.size(36.dp)
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Delete,
-                    contentDescription = "Delete ${module.title}",
-                    tint = AccentRed,
-                    modifier = Modifier.size(20.dp)
-                )
-            }
-        }
-
-        IconButton(
-            onClick = onClick,
-            modifier = Modifier.size(36.dp)
-        ) {
-            Icon(
-                painter = painterResource(id = R.drawable.ic_right_arrow),
-                contentDescription = "Open ${module.title}",
-                tint = Color(0xFF8E95A2),
-                modifier = Modifier.size(20.dp)
-            )
-        }
     }
 }

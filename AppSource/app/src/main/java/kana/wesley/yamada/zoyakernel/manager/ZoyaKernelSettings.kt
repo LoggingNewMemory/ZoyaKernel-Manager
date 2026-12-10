@@ -658,66 +658,33 @@ fun ZoyaKernelSettingsScreen(onNavigateBack: () -> Unit = {}) {
             }
 
             if (showResetDialog) {
-                AlertDialog(
-                    onDismissRequest = { showResetDialog = false },
-                    containerColor = CardDark,
-                    title = {
-                        Text(
-                            text = "Reset To Default",
-                            fontFamily = GoogleSansFlex,
-                            fontWeight = FontWeight.Bold,
-                            color = TextPrimary
-                        )
-                    },
-                    text = {
-                        Text(
-                            text = "Reset all Zoya Kernel settings to their default values?",
-                            fontFamily = GoogleSansFlex,
-                            color = TextSecondary
-                        )
-                    },
-                    confirmButton = {
-                        TextButton(
-                            onClick = {
-                                showResetDialog = false
-                                try {
-                                    val defaultConfig = ZoyaKernelConfig()
-                                    zoyaThermal = defaultConfig.zoyaThermal
-                                    kanaBoost = defaultConfig.kanaBoost
-                                    performanceMode = defaultConfig.performanceMode
-                                    qosAudioTweaks = defaultConfig.qosAudioTweaks
-                                    offScreenPowersave = defaultConfig.offScreenPowersave
-                                    cpusetTweaks = defaultConfig.cpusetTweaks
-                                    initBootPerformance = defaultConfig.initBootPerformance
-                                    zramTweaks = defaultConfig.zramTweaks
-                                    swappinessTunerEnabled = defaultConfig.swappinessTunerEnabled
-                                    swappinessTunerVal = defaultConfig.swappinessTunerVal
-                                    govEnforcerEnabled = defaultConfig.govEnforcerEnabled
-                                    enforcedGovernor = defaultConfig.enforcedGovernor
+                ZoyaConfirmDialog(
+                    title = "Reset To Default",
+                    message = "Reset all Zoya Kernel settings to their default values?",
+                    confirmText = "Reset",
+                    onDismiss = { showResetDialog = false },
+                    onConfirm = {
+                        showResetDialog = false
+                        try {
+                            val defaultConfig = ZoyaKernelConfig()
+                            zoyaThermal = defaultConfig.zoyaThermal
+                            kanaBoost = defaultConfig.kanaBoost
+                            performanceMode = defaultConfig.performanceMode
+                            qosAudioTweaks = defaultConfig.qosAudioTweaks
+                            offScreenPowersave = defaultConfig.offScreenPowersave
+                            cpusetTweaks = defaultConfig.cpusetTweaks
+                            initBootPerformance = defaultConfig.initBootPerformance
+                            zramTweaks = defaultConfig.zramTweaks
+                            swappinessTunerEnabled = defaultConfig.swappinessTunerEnabled
+                            swappinessTunerVal = defaultConfig.swappinessTunerVal
+                            govEnforcerEnabled = defaultConfig.govEnforcerEnabled
+                            enforcedGovernor = defaultConfig.enforcedGovernor
 
-                                    ZoyaKernelIoctl.resetStorage()
-                                    ZoyaKernelIoctl.applyAllSettings(context)
-                                    showRebootToast()
-                                } catch (e: Throwable) {
-                                    android.util.Log.e("ZoyaKernelSettings", "Error resetting settings to default", e)
-                                }
-                            }
-                        ) {
-                            Text(
-                                text = "Reset",
-                                fontFamily = GoogleSansFlex,
-                                fontWeight = FontWeight.SemiBold,
-                                color = AccentRed
-                            )
-                        }
-                    },
-                    dismissButton = {
-                        TextButton(onClick = { showResetDialog = false }) {
-                            Text(
-                                text = "Cancel",
-                                fontFamily = GoogleSansFlex,
-                                color = TextSecondary
-                            )
+                            ZoyaKernelIoctl.resetStorage()
+                            ZoyaKernelIoctl.applyAllSettings(context)
+                            showRebootToast()
+                        } catch (e: Throwable) {
+                            android.util.Log.e("ZoyaKernelSettings", "Error resetting settings to default", e)
                         }
                     }
                 )

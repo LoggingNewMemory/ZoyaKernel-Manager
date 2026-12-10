@@ -3,6 +3,8 @@ project("zoyakernel_ioctl")
 
 add_library(zoyakernel_ioctl SHARED
     ZoyaKernelIoctl.c
+    ZoyaShell.c
+    SusfsDetect.c
     ZoyaKernelBootEditor.c
     ModuleDetection.c
     FindGovernor.c
