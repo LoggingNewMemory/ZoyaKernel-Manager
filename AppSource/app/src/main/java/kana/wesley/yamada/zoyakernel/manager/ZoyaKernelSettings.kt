@@ -27,6 +27,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
+import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -49,7 +50,10 @@ import kotlinx.coroutines.withContext
 import kana.wesley.yamada.zoyakernel.manager.ui.theme.*
 
 @Composable
-fun ZoyaKernelSettingsScreen(onNavigateBack: () -> Unit = {}) {
+fun ZoyaKernelSettingsScreen(
+    onNavigateBack: () -> Unit = {},
+    onNavigateToPerformance: () -> Unit = {}
+) {
     BackHandler(onBack = onNavigateBack)
     val context = androidx.compose.ui.platform.LocalContext.current
     val coroutineScope = rememberCoroutineScope()
@@ -82,6 +86,7 @@ fun ZoyaKernelSettingsScreen(onNavigateBack: () -> Unit = {}) {
     var swappinessTunerEnabled by remember { mutableStateOf(initialConfig.swappinessTunerEnabled) }
     var govEnforcerEnabled by remember { mutableStateOf(initialConfig.govEnforcerEnabled) }
     var enforcedGovernor by remember { mutableStateOf(initialConfig.enforcedGovernor) }
+    var perfProfile by remember { mutableStateOf(PerformanceProfile.fromId(initialConfig.perfProfile)) }
     var availableGovernors by remember { mutableStateOf<List<String>>(emptyList()) }
 
     LaunchedEffect(Unit) {
@@ -102,6 +107,7 @@ fun ZoyaKernelSettingsScreen(onNavigateBack: () -> Unit = {}) {
                 swappinessTunerVal = config.swappinessTunerVal
                 govEnforcerEnabled = config.govEnforcerEnabled
                 enforcedGovernor = config.enforcedGovernor.ifBlank { curGov ?: "schedutil" }
+                perfProfile = PerformanceProfile.fromId(config.perfProfile)
                 availableGovernors = govs
                 isLoaded = true
             }
@@ -169,7 +175,69 @@ fun ZoyaKernelSettingsScreen(onNavigateBack: () -> Unit = {}) {
             }
             
             Spacer(modifier = Modifier.height(16.dp))
-            
+
+            if (perfProfile != PerformanceProfile.CUSTOM) {
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(12.dp),
+                    colors = CardDefaults.cardColors(containerColor = CardDark)
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(24.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Lock,
+                            contentDescription = "Locked by Preset",
+                            tint = perfProfile.accent,
+                            modifier = Modifier.size(36.dp)
+                        )
+
+                        Spacer(modifier = Modifier.height(12.dp))
+
+                        Text(
+                            text = "Preset Active: ${perfProfile.title}",
+                            fontFamily = GoogleSansFlex,
+                            fontWeight = FontWeight.SemiBold,
+                            fontSize = 16.sp,
+                            color = TextPrimary
+                        )
+
+                        Spacer(modifier = Modifier.height(8.dp))
+
+                        Text(
+                            text = "To customize this, please choose Custom on ZoyaKernel Performance",
+                            fontFamily = GoogleSansFlex,
+                            fontWeight = FontWeight.Normal,
+                            fontSize = 14.sp,
+                            color = TextSecondary,
+                            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                            lineHeight = 20.sp
+                        )
+
+                        Spacer(modifier = Modifier.height(18.dp))
+
+                        Button(
+                            onClick = onNavigateToPerformance,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(46.dp),
+                            shape = RoundedCornerShape(10.dp),
+                            colors = ButtonDefaults.buttonColors(containerColor = PrimaryAccent)
+                        ) {
+                            Text(
+                                text = "Open ZoyaKernel Performance",
+                                fontFamily = GoogleSansFlex,
+                                fontWeight = FontWeight.Medium,
+                                fontSize = 14.sp,
+                                color = Color.White
+                            )
+                        }
+                    }
+                }
+            } else {
             // Zoya Thermal Card
             Card(
                 modifier = Modifier.fillMaxWidth(),
@@ -688,6 +756,7 @@ fun ZoyaKernelSettingsScreen(onNavigateBack: () -> Unit = {}) {
                         }
                     }
                 )
+            }
             }
         }
 

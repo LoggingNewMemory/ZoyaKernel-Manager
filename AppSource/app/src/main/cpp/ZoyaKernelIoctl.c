@@ -30,7 +30,7 @@
 static const char *const ZOYA_STORAGE_FILES[] = {
     "zoya_thermal", "touch_boost", "qos_audio_tweaks", "off_screen_powersave",
     "cpuset_tweaks", "init_boot_performance", "zram_tweaks", "swappiness_tuner",
-    "swappiness", "gov_enforcer", "governor"
+    "swappiness", "gov_enforcer", "governor", "perf_profile"
 };
 #define ZOYA_STORAGE_COUNT ((int)(sizeof(ZOYA_STORAGE_FILES) / sizeof(ZOYA_STORAGE_FILES[0])))
 
@@ -203,15 +203,15 @@ Java_kana_wesley_yamada_zoyakernel_manager_ZoyaKernelIoctl_nativeWriteStorage(
     JNIEnv *env, jobject thiz,
     jstring zoya_thermal, jstring touch_boost, jstring qos_audio_tweaks, jstring off_screen_powersave,
     jstring cpuset_tweaks, jstring init_boot_performance, jstring zram_tweaks, jstring swappiness_tuner, jstring swappiness,
-    jstring gov_enforcer, jstring governor) {
+    jstring gov_enforcer, jstring governor, jstring perf_profile) {
 
     jstring jvals[ZOYA_STORAGE_COUNT] = {
         zoya_thermal, touch_boost, qos_audio_tweaks, off_screen_powersave,
         cpuset_tweaks, init_boot_performance, zram_tweaks, swappiness_tuner,
-        swappiness, gov_enforcer, governor
+        swappiness, gov_enforcer, governor, perf_profile
     };
     const char *defaults[ZOYA_STORAGE_COUNT] = {
-        "1", "1", "1", "1", "1", "1", "1", "1", "30", "1", "schedutil"
+        "1", "1", "1", "1", "1", "1", "1", "1", "30", "1", "schedutil", "custom"
     };
     const char *cvals[ZOYA_STORAGE_COUNT];
 

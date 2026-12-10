@@ -30,7 +30,8 @@ data class ZoyaKernelConfig(
     val swappinessTunerEnabled: Boolean = true,
     val swappinessTunerVal: Float = 30f,
     val govEnforcerEnabled: Boolean = true,
-    val enforcedGovernor: String = "schedutil"
+    val enforcedGovernor: String = "schedutil",
+    val perfProfile: String = "custom"
 ) {
     val yamadaBoost: Boolean get() = kanaBoost
 }
@@ -74,7 +75,8 @@ object ZoyaKernelIoctl {
         swappinessTuner: String,
         swappiness: String,
         govEnforcer: String,
-        governor: String
+        governor: String,
+        perfProfile: String
     ): Boolean
     external fun nativeReadStorage(): String?
     external fun nativeResetStorage(): Boolean
@@ -231,6 +233,7 @@ object ZoyaKernelIoctl {
             "swappiness" -> cachedConfig.copy(swappinessTunerVal = value.toFloatOrNull()?.coerceIn(10f, 100f) ?: 30f)
             "gov_enforcer" -> cachedConfig.copy(govEnforcerEnabled = value != "0")
             "governor" -> cachedConfig.copy(enforcedGovernor = value.trim())
+            "perf_profile" -> cachedConfig.copy(perfProfile = value.trim().lowercase().ifBlank { "custom" })
             else -> cachedConfig
         }
     }
@@ -259,6 +262,7 @@ object ZoyaKernelIoctl {
         val swappinessVal = if (config.swappinessTunerEnabled) config.swappinessTunerVal.toInt().toString() else "30"
         val govEnforcerVal = if (config.govEnforcerEnabled) "1" else "0"
         val governorVal = if (config.enforcedGovernor.isNotBlank()) config.enforcedGovernor.trim() else "schedutil"
+        val perfProfileVal = config.perfProfile.trim().lowercase().ifBlank { "custom" }
 
         nativeWriteStorage(
             zoya_thermal = zoyaThermalVal,
@@ -271,7 +275,8 @@ object ZoyaKernelIoctl {
             swappinessTuner = swappinessTunerFlag,
             swappiness = swappinessVal,
             govEnforcer = govEnforcerVal,
-            governor = governorVal
+            governor = governorVal,
+            perfProfile = perfProfileVal
         )
     }
 
@@ -311,7 +316,8 @@ object ZoyaKernelIoctl {
                 swappinessTunerEnabled = if (map.containsKey("swappiness_tuner")) map["swappiness_tuner"] != "0" else cachedConfig.swappinessTunerEnabled,
                 swappinessTunerVal = map["swappiness"]?.toFloatOrNull()?.coerceIn(10f, 100f) ?: cachedConfig.swappinessTunerVal,
                 govEnforcerEnabled = if (map.containsKey("gov_enforcer")) map["gov_enforcer"] != "0" else cachedConfig.govEnforcerEnabled,
-                enforcedGovernor = map["governor"]?.trim()?.ifBlank { null } ?: cachedConfig.enforcedGovernor
+                enforcedGovernor = map["governor"]?.trim()?.ifBlank { null } ?: cachedConfig.enforcedGovernor,
+                perfProfile = map["perf_profile"]?.trim()?.lowercase()?.ifBlank { null } ?: cachedConfig.perfProfile
             )
             cachedConfig = config
             isLoaded = true

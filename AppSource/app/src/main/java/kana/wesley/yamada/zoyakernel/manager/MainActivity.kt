@@ -76,7 +76,7 @@ class MainActivity : ComponentActivity() {
                         targetState = currentScreen,
                         label = "ScreenTransition",
                         transitionSpec = {
-                            if ((targetState == "Settings" || targetState == "RecomendedModules" || targetState == "Terminal" || targetState == "BootImageEditor") && initialState == "Dashboard") {
+                            if ((targetState == "Settings" || targetState == "Performance" || targetState == "RecomendedModules" || targetState == "Terminal" || targetState == "BootImageEditor") && initialState == "Dashboard") {
                                 (slideInHorizontally(
                                     animationSpec = tween(300),
                                     initialOffsetX = { fullWidth -> fullWidth }
@@ -102,11 +102,16 @@ class MainActivity : ComponentActivity() {
                         when (targetScreen) {
                             "Dashboard" -> DashboardScreen(
                                 onNavigateToSettings = { currentScreen = "Settings" },
+                                onNavigateToPerformance = { currentScreen = "Performance" },
                                 onNavigateToRecomendedModules = { currentScreen = "RecomendedModules" },
                                 onNavigateToTerminal = { currentScreen = "Terminal" },
                                 onNavigateToBootImageEditor = { currentScreen = "BootImageEditor" }
                             )
-                            "Settings" -> ZoyaKernelSettingsScreen(onNavigateBack = { currentScreen = "Dashboard" })
+                            "Settings" -> ZoyaKernelSettingsScreen(
+                                onNavigateBack = { currentScreen = "Dashboard" },
+                                onNavigateToPerformance = { currentScreen = "Performance" }
+                            )
+                            "Performance" -> ZoyaKernelPerformanceScreen(onNavigateBack = { currentScreen = "Dashboard" })
                             "RecomendedModules" -> RecomendedModulesScreen(onNavigateBack = { currentScreen = "Dashboard" })
                             "Terminal" -> ZoyaTerminalScreen(onNavigateBack = { currentScreen = "Dashboard" })
                             "BootImageEditor" -> BootImageEditorScreen(onNavigateBack = { currentScreen = "Dashboard" })
