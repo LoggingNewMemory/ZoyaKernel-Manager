@@ -22,6 +22,7 @@
 #include <unistd.h>
 #include <sys/ioctl.h>
 #include <sys/stat.h>
+#include <sys/syscall.h>
 #include <sys/wait.h>
 #include <sched.h>
 #include <poll.h>
@@ -527,4 +528,47 @@ Java_kana_wesley_yamada_zoyakernel_manager_ZoyaKernelIoctl_nativeExecShell(
     free(out_buf);
     free(err_buf);
     return result;
+}
+
+#define KSU_INSTALL_MAGIC1             0xDEADBEEFUL
+#define SUSFS_MAGIC                    0xFAFAFAFAUL
+#define CMD_SUSFS_SHOW_VERSION         0x555e1UL
+#define CMD_SUSFS_SHOW_ENABLED_FEATURES 0x555e2UL
+#define SUSFS_MAX_VERSION_BUFSIZE      16
+#define SUSFS_ENABLED_FEATURES_SIZE    8192
+#define ERR_CMD_NOT_SUPPORTED          126
+
+struct st_susfs_version {
+    char version[SUSFS_MAX_VERSION_BUFSIZE];
+    int err;
+};
+
+struct st_susfs_enabled_features {
+    char features[SUSFS_ENABLED_FEATURES_SIZE];
+    int err;
+};
+
+// Detects whether SUSFS (built-in or LKM) is properly loaded and active
+// using KernelSU-Next's reboot-syscall probes (version + enabled features)
+JNIEXPORT jboolean JNICALL
+Java_kana_wesley_yamada_zoyakernel_manager_ZoyaKernelIoctl_nativeIsSusfsLoaded(JNIEnv *env, jobject thiz) {
+    elevate_thread_if_needed();
+
+    struct st_susfs_version ver;
+    memset(&ver, 0, sizeof(ver));
+    ver.err = ERR_CMD_NOT_SUPPORTED;
+    syscall(SYS_reboot, KSU_INSTALL_MAGIC1, SUSFS_MAGIC, CMD_SUSFS_SHOW_VERSION, &ver);
+    if (ver.err != 0 || ver.version[0] == '\0') {
+        return JNI_FALSE;
+    }
+
+    struct st_susfs_enabled_features *feat = calloc(1, sizeof(*feat));
+    if (!feat) {
+        return JNI_TRUE;
+    }
+    feat->err = ERR_CMD_NOT_SUPPORTED;
+    syscall(SYS_reboot, KSU_INSTALL_MAGIC1, SUSFS_MAGIC, CMD_SUSFS_SHOW_ENABLED_FEATURES, feat);
+    jboolean loaded = (feat->err == 0 && feat->features[0] != '\0') ? JNI_TRUE : JNI_FALSE;
+    free(feat);
+    return loaded;
 }

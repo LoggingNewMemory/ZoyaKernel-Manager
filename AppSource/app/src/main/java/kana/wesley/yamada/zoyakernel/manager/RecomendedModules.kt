@@ -102,11 +102,19 @@ fun RecomendedModulesScreen(onNavigateBack: () -> Unit = {}) {
     val scrollState = rememberScrollState()
     val scope = rememberCoroutineScope()
 
+    var isSusfsLoaded by remember { mutableStateOf(false) }
     var installedModules by remember { mutableStateOf<List<InstalledModuleInfo>>(emptyList()) }
     var moduleToDelete by remember { mutableStateOf<Pair<RecomendedModuleItem, InstalledModuleInfo>?>(null) }
 
-    val displayModules = remember {
+    val allModules = remember {
         listOf(
+            RecomendedModuleItem(
+                title = "Brene SUSFS",
+                author = "rrr333nnn333",
+                repo = "rrr333nnn333/BRENE",
+                platform = HostPlatform.GITHUB,
+                candidateIds = listOf("brene", "BRENE", "brene_susfs", "susfs", "susfs4ksu", "ksu_susfs")
+            ),
             RecomendedModuleItem(
                 title = "BreZygisk",
                 author = "rrr333nnn333",
@@ -154,10 +162,20 @@ fun RecomendedModulesScreen(onNavigateBack: () -> Unit = {}) {
 
     LaunchedEffect(Unit) {
         withContext(Dispatchers.IO) {
+            val susfsLoaded = ZoyaKernelIoctl.isSusfsLoaded()
             val modules = ZoyaKernelIoctl.getInstalledModules()
             withContext(Dispatchers.Main) {
+                isSusfsLoaded = susfsLoaded
                 installedModules = modules
             }
+        }
+    }
+
+    val displayModules = remember(isSusfsLoaded) {
+        if (isSusfsLoaded) {
+            allModules
+        } else {
+            allModules.filterNot { it.title.equals("Brene SUSFS", ignoreCase = true) || it.repo.contains("BRENE", ignoreCase = true) }
         }
     }
 

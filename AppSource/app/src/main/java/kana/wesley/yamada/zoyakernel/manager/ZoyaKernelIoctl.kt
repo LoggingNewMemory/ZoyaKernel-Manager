@@ -79,6 +79,7 @@ object ZoyaKernelIoctl {
     external fun nativeReadStorage(): String?
     external fun nativeResetStorage(): Boolean
     external fun nativeExecShell(shell: String, cmd: String, timeoutSec: Int): Array<String>?
+    external fun nativeIsSusfsLoaded(): Boolean
     external fun nativeGetInstalledModules(): String?
     external fun nativeDeleteModuleDir(dirName: String): Boolean
     external fun nativeGetAvailableGovernors(): String?
@@ -410,6 +411,14 @@ object ZoyaKernelIoctl {
             nativeGetCurrentGovernor()
         } catch (e: Throwable) {
             null
+        }
+    }
+
+    fun isSusfsLoaded(): Boolean {
+        return try {
+            nativeIsSusfsLoaded()
+        } catch (e: Throwable) {
+            false
         }
     }
 
