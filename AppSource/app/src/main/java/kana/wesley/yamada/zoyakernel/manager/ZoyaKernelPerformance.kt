@@ -115,7 +115,7 @@ enum class PerformanceProfile(
     }
 }
 
-private fun buildPresetConfig(profile: PerformanceProfile): ZoyaKernelConfig {
+internal fun buildPresetConfig(profile: PerformanceProfile): ZoyaKernelConfig {
     return when (profile) {
         PerformanceProfile.POWER_SAVE -> ZoyaKernelConfig(
             zoyaThermal = false,

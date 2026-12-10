@@ -340,6 +340,7 @@ object ZoyaKernelIoctl {
 
     fun syncStorage(config: ZoyaKernelConfig) {
         cachedConfig = config
+        isLoaded = true
         ioExecutor.execute {
             try {
                 doWriteStorage(config)
@@ -363,7 +364,18 @@ object ZoyaKernelIoctl {
 
     fun applyAllSettings(context: android.content.Context? = null) {
         Thread {
-            val config = readStorage()
+            val stored = readStorage()
+            val profile = PerformanceProfile.fromId(stored.perfProfile)
+            val config = if (profile != PerformanceProfile.CUSTOM) {
+                val presetConfig = buildPresetConfig(profile)
+                if (presetConfig != stored) {
+                    syncStorage(presetConfig)
+                }
+                presetConfig
+            } else {
+                stored
+            }
+
             sendIoctl(CMD_ZOYA_THERMAL, if (config.zoyaThermal) 1L else 0L)
             if (config.kanaBoost) {
                 if (config.performanceMode == "Gaming") {
