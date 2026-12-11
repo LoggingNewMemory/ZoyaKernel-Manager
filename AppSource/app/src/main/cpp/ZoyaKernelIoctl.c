@@ -27,6 +27,8 @@
 #define LOGE(...) __android_log_print(ANDROID_LOG_ERROR, LOG_TAG, __VA_ARGS__)
 #define LOGI(...) __android_log_print(ANDROID_LOG_INFO, LOG_TAG, __VA_ARGS__)
 
+#define CMD_ZOYA_MANAGER_VERSION 0x5A564552
+
 static const char *const ZOYA_STORAGE_FILES[] = {
     "zoya_thermal", "touch_boost", "qos_audio_tweaks", "off_screen_powersave",
     "cpuset_tweaks", "init_boot_performance", "zram_tweaks", "swappiness_tuner",
@@ -155,13 +157,15 @@ Java_kana_wesley_yamada_zoyakernel_manager_ZoyaKernelIoctl_nativeReadProcVersion
 
 JNIEXPORT jstring JNICALL
 Java_kana_wesley_yamada_zoyakernel_manager_ZoyaKernelIoctl_nativeReadManagerVersion(JNIEnv *env, jobject thiz) {
-    char buf[64] = {0};
-    ssize_t n = read_proc_file("/proc/zoyakernel_manager_version", buf, sizeof(buf));
-    if (n > 0) {
-        buf[n] = '\0';
-        return (*env)->NewStringUTF(env, buf);
-    }
-    return NULL;
+    int fd = open("/dev/null", O_RDWR);
+    if (fd < 0) return NULL;
+
+    char buf[32] = {0};
+    int ret = ioctl(fd, CMD_ZOYA_MANAGER_VERSION, buf);
+    close(fd);
+    if (ret != 0 || buf[0] == '\0') return NULL;
+
+    return (*env)->NewStringUTF(env, buf);
 }
 
 // Writes a single configuration file directly to /data/ZoyaKernel/<feature>
