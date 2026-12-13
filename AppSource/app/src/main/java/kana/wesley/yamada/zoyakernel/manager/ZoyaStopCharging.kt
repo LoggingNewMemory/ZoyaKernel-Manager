@@ -18,11 +18,16 @@
 
 package kana.wesley.yamada.zoyakernel.manager
 
+import android.app.StatusBarManager
 import android.content.BroadcastReceiver
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.graphics.drawable.Icon
 import android.os.BatteryManager
+import android.os.Build
+import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
@@ -62,6 +67,11 @@ fun ZoyaStopChargingScreen(onNavigateBack: () -> Unit = {}) {
 
     var batteryLevel by remember { mutableIntStateOf(-1) }
     var batteryStatusText by remember { mutableStateOf("Unknown") }
+
+    val qsChargeStopState by ZoyaStopChargingTileService.liveChargeStopEnabled
+    LaunchedEffect(qsChargeStopState) {
+        qsChargeStopState?.let { chargeStopEnabled = it }
+    }
 
     LaunchedEffect(Unit) {
         withContext(Dispatchers.IO) {
@@ -224,6 +234,8 @@ fun ZoyaStopChargingScreen(onNavigateBack: () -> Unit = {}) {
                             if (enabled) 1L else 0L
                         )
                         ZoyaKernelIoctl.writeFeature("charge_stop", if (enabled) "1" else "0")
+                        ZoyaStopChargingTileService.liveChargeStopEnabled.value = enabled
+                        ZoyaStopChargingTileService.requestTileUpdate(context)
                     } catch (e: Throwable) {
                         android.util.Log.e("ZoyaStopCharging", "Error toggling Stop Charging", e)
                     }
@@ -364,6 +376,46 @@ fun ZoyaStopChargingScreen(onNavigateBack: () -> Unit = {}) {
         }
 
         Spacer(modifier = Modifier.height(16.dp))
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            Button(
+                onClick = {
+                    try {
+                        val sbm = context.getSystemService(StatusBarManager::class.java)
+                        sbm?.requestAddTileService(
+                            ComponentName(context, ZoyaStopChargingTileService::class.java),
+                            "Stop Charging",
+                            Icon.createWithResource(context, R.drawable.ic_qs_stop_charging),
+                            context.mainExecutor
+                        ) { resultCode ->
+                            when (resultCode) {
+                                StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ADDED ->
+                                    Toast.makeText(context, "Added to Quick Settings", Toast.LENGTH_SHORT).show()
+                                StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ALREADY_ADDED ->
+                                    Toast.makeText(context, "Already in Quick Settings", Toast.LENGTH_SHORT).show()
+                            }
+                        }
+                    } catch (e: Throwable) {
+                        android.util.Log.e("ZoyaStopCharging", "Failed to request QS tile", e)
+                    }
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(48.dp),
+                shape = RoundedCornerShape(12.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = PrimaryAccent)
+            ) {
+                Text(
+                    text = "Add to Quick Settings",
+                    fontFamily = GoogleSansFlex,
+                    fontWeight = FontWeight.Medium,
+                    fontSize = 14.sp,
+                    color = Color.White
+                )
+            }
+
+            Spacer(modifier = Modifier.height(16.dp))
+        }
 
         // Info Card
         Card(
