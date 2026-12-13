@@ -32,6 +32,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -387,6 +388,40 @@ fun ZoyaStopChargingScreen(onNavigateBack: () -> Unit = {}) {
                 Spacer(modifier = Modifier.width(12.dp))
                 Text(
                     text = "When Auto Stop Charging is active, charging stops once the battery reaches the selected threshold and resumes automatically after dropping 5% below it.",
+                    fontFamily = GoogleSansFlex,
+                    fontWeight = FontWeight.Normal,
+                    fontSize = 12.sp,
+                    color = TextSecondary,
+                    lineHeight = 18.sp
+                )
+            }
+        }
+
+        Spacer(modifier = Modifier.height(12.dp))
+
+        // USB Port Warning Card
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(12.dp),
+            colors = CardDefaults.cardColors(containerColor = ContainerDark)
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(14.dp),
+                verticalAlignment = Alignment.Top
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Warning,
+                    contentDescription = "Warning",
+                    tint = Color(0xFFF2C94C),
+                    modifier = Modifier
+                        .padding(top = 2.dp)
+                        .size(18.dp)
+                )
+                Spacer(modifier = Modifier.width(12.dp))
+                Text(
+                    text = "Warning: While Stop Charging is active, the USB port will be unusable (data transfer, ADB, and USB accessories will not work until charging is re-enabled).",
                     fontFamily = GoogleSansFlex,
                     fontWeight = FontWeight.Normal,
                     fontSize = 12.sp,
