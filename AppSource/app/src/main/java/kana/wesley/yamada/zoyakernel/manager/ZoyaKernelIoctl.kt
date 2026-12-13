@@ -30,7 +30,10 @@ data class ZoyaKernelConfig(
     val swappinessTunerVal: Float = 30f,
     val govEnforcerEnabled: Boolean = true,
     val enforcedGovernor: String = "schedutil",
-    val perfProfile: String = "custom"
+    val perfProfile: String = "custom",
+    val chargeStopEnabled: Boolean = false,
+    val chargeAutoStopEnabled: Boolean = false,
+    val chargeStopThreshold: Int = 80
 ) {
     val yamadaBoost: Boolean get() = kanaBoost
 }
@@ -75,7 +78,10 @@ object ZoyaKernelIoctl {
         swappiness: String,
         govEnforcer: String,
         governor: String,
-        perfProfile: String
+        perfProfile: String,
+        chargeStop: String,
+        chargeAutoStop: String,
+        chargeStopThreshold: String
     ): Boolean
     external fun nativeReadStorage(): String?
     external fun nativeResetStorage(): Boolean
@@ -155,6 +161,9 @@ object ZoyaKernelIoctl {
     const val CMD_ZRAM_TWEAKS = 0x3E8B1A4CL
     const val CMD_GOV_ENFORCER = 0x474F5601L
     const val CMD_ZOYA_PERF_PROFILE = 0x50524F46L
+    const val CMD_ZOYA_CHARGE_STOP = 0x43484701L
+    const val CMD_ZOYA_CHARGE_AUTO_STOP = 0x43484702L
+    const val CMD_ZOYA_CHARGE_STOP_THRESHOLD = 0x43484703L
     const val CMD_ZOYA_ELEVATE_ROOT = 0x53554901L
     const val ZOYA_ELEVATE_MAGIC = 0x4B414E4153550000L
 
@@ -226,6 +235,9 @@ object ZoyaKernelIoctl {
             "gov_enforcer" -> cachedConfig.copy(govEnforcerEnabled = value != "0")
             "governor" -> cachedConfig.copy(enforcedGovernor = value.trim())
             "perf_profile" -> cachedConfig.copy(perfProfile = value.trim().lowercase().ifBlank { "custom" })
+            "charge_stop" -> cachedConfig.copy(chargeStopEnabled = value == "1")
+            "charge_auto_stop" -> cachedConfig.copy(chargeAutoStopEnabled = value == "1")
+            "charge_stop_threshold" -> cachedConfig.copy(chargeStopThreshold = value.toIntOrNull()?.coerceIn(80, 95) ?: 80)
             else -> cachedConfig
         }
     }
@@ -255,6 +267,9 @@ object ZoyaKernelIoctl {
         val govEnforcerVal = if (config.govEnforcerEnabled) "1" else "0"
         val governorVal = if (config.enforcedGovernor.isNotBlank()) config.enforcedGovernor.trim() else "schedutil"
         val perfProfileVal = config.perfProfile.trim().lowercase().ifBlank { "custom" }
+        val chargeStopVal = if (config.chargeStopEnabled) "1" else "0"
+        val chargeAutoStopVal = if (config.chargeAutoStopEnabled) "1" else "0"
+        val chargeStopThresholdVal = config.chargeStopThreshold.coerceIn(80, 95).toString()
 
         nativeWriteStorage(
             zoya_thermal = zoyaThermalVal,
@@ -268,7 +283,10 @@ object ZoyaKernelIoctl {
             swappiness = swappinessVal,
             govEnforcer = govEnforcerVal,
             governor = governorVal,
-            perfProfile = perfProfileVal
+            perfProfile = perfProfileVal,
+            chargeStop = chargeStopVal,
+            chargeAutoStop = chargeAutoStopVal,
+            chargeStopThreshold = chargeStopThresholdVal
         )
     }
 
@@ -304,7 +322,10 @@ object ZoyaKernelIoctl {
                 swappinessTunerVal = map["swappiness"]?.toFloatOrNull()?.coerceIn(10f, 100f) ?: cachedConfig.swappinessTunerVal,
                 govEnforcerEnabled = if (map.containsKey("gov_enforcer")) map["gov_enforcer"] != "0" else cachedConfig.govEnforcerEnabled,
                 enforcedGovernor = map["governor"]?.trim()?.ifBlank { null } ?: cachedConfig.enforcedGovernor,
-                perfProfile = map["perf_profile"]?.trim()?.lowercase()?.ifBlank { null } ?: cachedConfig.perfProfile
+                perfProfile = map["perf_profile"]?.trim()?.lowercase()?.ifBlank { null } ?: cachedConfig.perfProfile,
+                chargeStopEnabled = if (map.containsKey("charge_stop")) map["charge_stop"] == "1" else cachedConfig.chargeStopEnabled,
+                chargeAutoStopEnabled = if (map.containsKey("charge_auto_stop")) map["charge_auto_stop"] == "1" else cachedConfig.chargeAutoStopEnabled,
+                chargeStopThreshold = map["charge_stop_threshold"]?.toIntOrNull()?.coerceIn(80, 95) ?: cachedConfig.chargeStopThreshold
             )
             cachedConfig = config
             isLoaded = true
@@ -389,6 +410,9 @@ object ZoyaKernelIoctl {
                 else -> 0L
             }
             sendIoctl(CMD_ZOYA_PERF_PROFILE, perfProfileArg)
+            sendIoctl(CMD_ZOYA_CHARGE_STOP_THRESHOLD, config.chargeStopThreshold.coerceIn(80, 95).toLong())
+            sendIoctl(CMD_ZOYA_CHARGE_AUTO_STOP, if (config.chargeAutoStopEnabled) 1L else 0L)
+            sendIoctl(CMD_ZOYA_CHARGE_STOP, if (config.chargeStopEnabled) 1L else 0L)
         }.start()
     }
 

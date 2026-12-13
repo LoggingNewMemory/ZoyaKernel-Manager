@@ -116,8 +116,9 @@ enum class PerformanceProfile(
 }
 
 internal fun buildPresetConfig(profile: PerformanceProfile): ZoyaKernelConfig {
+    val current = ZoyaKernelIoctl.cachedConfig
     return when (profile) {
-        PerformanceProfile.POWER_SAVE -> ZoyaKernelConfig(
+        PerformanceProfile.POWER_SAVE -> current.copy(
             zoyaThermal = false,
             kanaBoost = false,
             qosAudioTweaks = false,
@@ -131,7 +132,7 @@ internal fun buildPresetConfig(profile: PerformanceProfile): ZoyaKernelConfig {
             enforcedGovernor = "schedutil",
             perfProfile = profile.id
         )
-        PerformanceProfile.BALANCED -> ZoyaKernelConfig(
+        PerformanceProfile.BALANCED -> current.copy(
             zoyaThermal = true,
             kanaBoost = false,
             qosAudioTweaks = true,
@@ -145,7 +146,7 @@ internal fun buildPresetConfig(profile: PerformanceProfile): ZoyaKernelConfig {
             enforcedGovernor = "schedutil",
             perfProfile = profile.id
         )
-        PerformanceProfile.PERFORMANCE -> ZoyaKernelConfig(
+        PerformanceProfile.PERFORMANCE -> current.copy(
             zoyaThermal = true,
             kanaBoost = true,
             qosAudioTweaks = true,
@@ -159,7 +160,7 @@ internal fun buildPresetConfig(profile: PerformanceProfile): ZoyaKernelConfig {
             enforcedGovernor = "schedutil",
             perfProfile = profile.id
         )
-        PerformanceProfile.CUSTOM -> ZoyaKernelIoctl.cachedConfig.copy(perfProfile = profile.id)
+        PerformanceProfile.CUSTOM -> current.copy(perfProfile = profile.id)
     }
 }
 

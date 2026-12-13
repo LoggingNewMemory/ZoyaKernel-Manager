@@ -117,6 +117,7 @@ fun DashboardScreen(
     onNavigateToSettings: () -> Unit = {},
     onNavigateToPerformance: () -> Unit = {},
     onNavigateToRecommendedModules: () -> Unit = {},
+    onNavigateToStopCharging: () -> Unit = {},
     onNavigateToTerminal: () -> Unit = {},
     onNavigateToBootImageEditor: () -> Unit = {}
 ) {
@@ -754,6 +755,54 @@ fun DashboardScreen(
                                     append("ZoyaKernel")
                                 }
                                 append(" Built-In Driver")
+                            },
+                            fontFamily = GoogleSansFlex,
+                            fontWeight = FontWeight.Light,
+                            fontSize = 12.sp,
+                            color = TextPrimary
+                        )
+                    }
+                    Icon(
+                        painter = androidx.compose.ui.res.painterResource(id = R.drawable.ic_right_arrow),
+                        contentDescription = "Right Arrow",
+                        tint = TextSecondary,
+                        modifier = Modifier.height(16.dp)
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            // Stop Charging
+            Card(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable { onNavigateToStopCharging() },
+                shape = RoundedCornerShape(12.dp),
+                colors = CardDefaults.cardColors(containerColor = CardDark)
+            ) {
+                Row(
+                    modifier = Modifier.padding(16.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = "Stop Charging",
+                            fontFamily = GoogleSansFlex,
+                            fontWeight = FontWeight.Medium,
+                            fontSize = 16.sp,
+                            color = TextPrimary
+                        )
+                        Text(
+                            text = buildAnnotatedString {
+                                withStyle(style = SpanStyle(color = AccentRed)) {
+                                    append("Manage")
+                                }
+                                append(" ")
+                                withStyle(style = SpanStyle(color = PrimaryAccent)) {
+                                    append("stop charging")
+                                }
+                                append(" method")
                             },
                             fontFamily = GoogleSansFlex,
                             fontWeight = FontWeight.Light,
