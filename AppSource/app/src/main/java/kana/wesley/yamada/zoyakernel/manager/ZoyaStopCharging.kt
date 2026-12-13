@@ -421,7 +421,7 @@ fun ZoyaStopChargingScreen(onNavigateBack: () -> Unit = {}) {
                 )
                 Spacer(modifier = Modifier.width(12.dp))
                 Text(
-                    text = "Warning: While Stop Charging is active, the USB port will be unusable (data transfer, ADB, and USB accessories will not work until charging is re-enabled).",
+                    text = "Warning: While Stop Charging is active, the USB port will be unusable (data transfer, ADB, and USB accessories will not work until charging is re-enabled). Do take a note, that this is a BETA feature.",
                     fontFamily = GoogleSansFlex,
                     fontWeight = FontWeight.Normal,
                     fontSize = 12.sp,

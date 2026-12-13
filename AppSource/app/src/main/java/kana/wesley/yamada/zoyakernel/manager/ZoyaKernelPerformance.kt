@@ -18,6 +18,12 @@
 
 package kana.wesley.yamada.zoyakernel.manager
 
+import android.app.StatusBarManager
+import android.content.ComponentName
+import android.content.Context
+import android.graphics.drawable.Icon
+import android.os.Build
+import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
@@ -164,6 +170,25 @@ internal fun buildPresetConfig(profile: PerformanceProfile): ZoyaKernelConfig {
     }
 }
 
+internal fun applyPerformanceProfile(
+    context: Context,
+    profile: PerformanceProfile
+): ZoyaKernelConfig {
+    val newConfig = if (profile == PerformanceProfile.CUSTOM) {
+        val customConfig = ZoyaKernelIoctl.cachedConfig.copy(perfProfile = profile.id)
+        ZoyaKernelIoctl.writeFeature("perf_profile", profile.id)
+        ZoyaKernelIoctl.sendIoctl(ZoyaKernelIoctl.CMD_ZOYA_PERF_PROFILE, 0L)
+        customConfig
+    } else {
+        val presetConfig = buildPresetConfig(profile)
+        ZoyaKernelIoctl.syncStorage(presetConfig)
+        ZoyaKernelIoctl.applyAllSettings(context)
+        presetConfig
+    }
+    ZoyaPerformanceTileService.requestTileUpdate(context)
+    return newConfig
+}
+
 @Composable
 fun ZoyaKernelPerformanceScreen(onNavigateBack: () -> Unit = {}) {
     BackHandler(onBack = onNavigateBack)
@@ -265,16 +290,7 @@ fun ZoyaKernelPerformanceScreen(onNavigateBack: () -> Unit = {}) {
                     .clickable {
                         if (selectedProfile == profile) return@clickable
                         selectedProfile = profile
-                        if (profile == PerformanceProfile.CUSTOM) {
-                            currentConfig = currentConfig.copy(perfProfile = profile.id)
-                            ZoyaKernelIoctl.writeFeature("perf_profile", profile.id)
-                            ZoyaKernelIoctl.sendIoctl(ZoyaKernelIoctl.CMD_ZOYA_PERF_PROFILE, 0L)
-                        } else {
-                            val newConfig = buildPresetConfig(profile)
-                            currentConfig = newConfig
-                            ZoyaKernelIoctl.syncStorage(newConfig)
-                            ZoyaKernelIoctl.applyAllSettings(context)
-                        }
+                        currentConfig = applyPerformanceProfile(context, profile)
                     },
                 shape = RoundedCornerShape(12.dp),
                 colors = CardDefaults.cardColors(
@@ -328,6 +344,46 @@ fun ZoyaKernelPerformanceScreen(onNavigateBack: () -> Unit = {}) {
         }
 
         Spacer(modifier = Modifier.height(16.dp))
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            Button(
+                onClick = {
+                    try {
+                        val sbm = context.getSystemService(StatusBarManager::class.java)
+                        sbm?.requestAddTileService(
+                            ComponentName(context, ZoyaPerformanceTileService::class.java),
+                            "Zoya Perf",
+                            Icon.createWithResource(context, R.drawable.ic_qs_performance),
+                            context.mainExecutor
+                        ) { resultCode ->
+                            when (resultCode) {
+                                StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ADDED ->
+                                    Toast.makeText(context, "Added to Quick Settings", Toast.LENGTH_SHORT).show()
+                                StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ALREADY_ADDED ->
+                                    Toast.makeText(context, "Already in Quick Settings", Toast.LENGTH_SHORT).show()
+                            }
+                        }
+                    } catch (e: Throwable) {
+                        android.util.Log.e("ZoyaPerf", "Failed to request QS tile", e)
+                    }
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(48.dp),
+                shape = RoundedCornerShape(12.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = PrimaryAccent)
+            ) {
+                Text(
+                    text = "Add to Quick Settings",
+                    fontFamily = GoogleSansFlex,
+                    fontWeight = FontWeight.Medium,
+                    fontSize = 14.sp,
+                    color = Color.White
+                )
+            }
+
+            Spacer(modifier = Modifier.height(16.dp))
+        }
 
         // Note Card
         Card(
