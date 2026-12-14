@@ -75,11 +75,6 @@ fun ZoyaStopChargingScreen(onNavigateBack: () -> Unit = {}) {
         qsChargeStopState?.let { chargeStopEnabled = it }
     }
 
-    val qsAutoStopState by ZoyaStopChargingTileService.liveAutoStopEnabled
-    LaunchedEffect(qsAutoStopState) {
-        qsAutoStopState?.let { chargeAutoStopEnabled = it }
-    }
-
     LaunchedEffect(Unit) {
         withContext(Dispatchers.IO) {
             val supported = ZoyaKernelIoctl.isChargeStopSupported()
@@ -332,8 +327,6 @@ fun ZoyaStopChargingScreen(onNavigateBack: () -> Unit = {}) {
                                 if (enabled) 1L else 0L
                             )
                             ZoyaKernelIoctl.writeFeature("charge_auto_stop", if (enabled) "1" else "0")
-                            ZoyaStopChargingTileService.liveAutoStopEnabled.value = enabled
-                            ZoyaStopChargingTileService.requestTileUpdate(context)
                         } catch (e: Throwable) {
                             android.util.Log.e("ZoyaStopCharging", "Error toggling Auto Stop Charging", e)
                         }
@@ -395,7 +388,6 @@ fun ZoyaStopChargingScreen(onNavigateBack: () -> Unit = {}) {
                                         "charge_stop_threshold",
                                         chargeStopThreshold.toString()
                                     )
-                                    ZoyaStopChargingTileService.requestTileUpdate(context)
                                 } catch (e: Throwable) {
                                     android.util.Log.e("ZoyaStopCharging", "Error saving threshold", e)
                                 }
