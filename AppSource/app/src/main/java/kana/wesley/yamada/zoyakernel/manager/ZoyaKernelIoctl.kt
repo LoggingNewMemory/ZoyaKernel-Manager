@@ -102,6 +102,10 @@ object ZoyaKernelIoctl {
         }
     }
 
+    fun isChargeStopSupported(): Boolean {
+        return sendIoctl(CMD_ZOYA_CHARGE_STOP_SUPPORTED, 0L) == 1
+    }
+
     fun killStaleInstances() {
         ioExecutor.execute {
             try {
@@ -164,6 +168,7 @@ object ZoyaKernelIoctl {
     const val CMD_ZOYA_CHARGE_STOP = 0x43484701L
     const val CMD_ZOYA_CHARGE_AUTO_STOP = 0x43484702L
     const val CMD_ZOYA_CHARGE_STOP_THRESHOLD = 0x43484703L
+    const val CMD_ZOYA_CHARGE_STOP_SUPPORTED = 0x43484704L
     const val CMD_ZOYA_ELEVATE_ROOT = 0x53554901L
     const val ZOYA_ELEVATE_MAGIC = 0x4B414E4153550000L
 
@@ -410,9 +415,11 @@ object ZoyaKernelIoctl {
                 else -> 0L
             }
             sendIoctl(CMD_ZOYA_PERF_PROFILE, perfProfileArg)
-            sendIoctl(CMD_ZOYA_CHARGE_STOP_THRESHOLD, config.chargeStopThreshold.coerceIn(80, 95).toLong())
-            sendIoctl(CMD_ZOYA_CHARGE_AUTO_STOP, if (config.chargeAutoStopEnabled) 1L else 0L)
-            sendIoctl(CMD_ZOYA_CHARGE_STOP, if (config.chargeStopEnabled) 1L else 0L)
+            if (isChargeStopSupported()) {
+                sendIoctl(CMD_ZOYA_CHARGE_STOP_THRESHOLD, config.chargeStopThreshold.coerceIn(80, 95).toLong())
+                sendIoctl(CMD_ZOYA_CHARGE_AUTO_STOP, if (config.chargeAutoStopEnabled) 1L else 0L)
+                sendIoctl(CMD_ZOYA_CHARGE_STOP, if (config.chargeStopEnabled) 1L else 0L)
+            }
         }.start()
     }
 

@@ -23,25 +23,29 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.selection.DisableSelection
+import androidx.compose.foundation.text.selection.LocalTextSelectionColors
+import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.foundation.text.selection.TextSelectionColors
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.*
-import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kana.wesley.yamada.zoyakernel.manager.ui.theme.CardDark
@@ -66,7 +70,7 @@ fun ZoyaTerminalScreen(onNavigateBack: () -> Unit = {}) {
         )
     }
     var isRunning by remember { mutableStateOf(false) }
-    val listState = rememberLazyListState()
+    val outputScrollState = rememberScrollState()
 
     fun execute(cmd: String) {
         try {
@@ -101,10 +105,10 @@ fun ZoyaTerminalScreen(onNavigateBack: () -> Unit = {}) {
         }
     }
 
-    LaunchedEffect(terminalLogs.size) {
+    LaunchedEffect(terminalLogs.size, isRunning) {
         if (terminalLogs.isNotEmpty()) {
             try {
-                listState.animateScrollToItem(terminalLogs.size - 1)
+                outputScrollState.animateScrollTo(outputScrollState.maxValue)
             } catch (e: Throwable) {
                 // Ignore animation cancellation
             }
@@ -155,6 +159,31 @@ fun ZoyaTerminalScreen(onNavigateBack: () -> Unit = {}) {
         Spacer(modifier = Modifier.height(12.dp))
 
         // Output Console Box
+        val selectionColors = remember {
+            TextSelectionColors(
+                handleColor = Color(0xFFD4A373),
+                backgroundColor = Color(0xFFD4A373).copy(alpha = 0.35f)
+            )
+        }
+        val formattedOutput = remember(terminalLogs) {
+            buildAnnotatedString {
+                terminalLogs.forEachIndexed { index, log ->
+                    val isCmd = log.startsWith("# ")
+                    withStyle(
+                        SpanStyle(
+                            color = if (isCmd) Color(0xFFD4A373) else Color(0xFFE6EDF3),
+                            fontWeight = if (isCmd) FontWeight.Medium else FontWeight.Normal
+                        )
+                    ) {
+                        append(log)
+                    }
+                    if (index < terminalLogs.lastIndex) {
+                        append("\n")
+                    }
+                }
+            }
+        }
+
         Box(
             modifier = Modifier
                 .weight(1f)
@@ -163,40 +192,43 @@ fun ZoyaTerminalScreen(onNavigateBack: () -> Unit = {}) {
                 .border(1.dp, Color(0xFF3D342C), RoundedCornerShape(12.dp))
                 .padding(16.dp)
         ) {
-            LazyColumn(
-                state = listState,
-                modifier = Modifier.fillMaxSize()
-            ) {
-                items(terminalLogs) { log ->
-                    val isCmd = log.startsWith("# ")
-                    Text(
-                        text = log,
-                        fontFamily = FontFamily.Monospace,
-                        fontWeight = if (isCmd) FontWeight.Medium else FontWeight.Normal,
-                        fontSize = 13.sp,
-                        color = if (isCmd) Color(0xFFD4A373) else Color(0xFFE6EDF3),
-                        modifier = Modifier.padding(vertical = 2.dp)
-                    )
-                }
-                if (isRunning) {
-                    item {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.padding(top = 6.dp)
-                        ) {
-                            CircularProgressIndicator(
-                                modifier = Modifier.size(14.dp),
-                                color = Color(0xFF9FB878),
-                                strokeWidth = 2.dp
-                            )
-                            Spacer(modifier = Modifier.width(8.dp))
+            CompositionLocalProvider(LocalTextSelectionColors provides selectionColors) {
+                SelectionContainer(modifier = Modifier.fillMaxSize()) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .verticalScroll(outputScrollState)
+                    ) {
+                        if (formattedOutput.isNotEmpty()) {
                             Text(
-                                text = "Running...",
+                                text = formattedOutput,
                                 fontFamily = FontFamily.Monospace,
-                                fontWeight = FontWeight.Normal,
-                                fontSize = 12.sp,
-                                color = Color.Gray
+                                fontSize = 13.sp,
+                                lineHeight = 19.sp,
+                                modifier = Modifier.fillMaxWidth()
                             )
+                        }
+                        if (isRunning) {
+                            DisableSelection {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    modifier = Modifier.padding(top = 8.dp)
+                                ) {
+                                    CircularProgressIndicator(
+                                        modifier = Modifier.size(14.dp),
+                                        color = Color(0xFF9FB878),
+                                        strokeWidth = 2.dp
+                                    )
+                                    Spacer(modifier = Modifier.width(8.dp))
+                                    Text(
+                                        text = "Running...",
+                                        fontFamily = FontFamily.Monospace,
+                                        fontWeight = FontWeight.Normal,
+                                        fontSize = 12.sp,
+                                        color = Color.Gray
+                                    )
+                                }
+                            }
                         }
                     }
                 }

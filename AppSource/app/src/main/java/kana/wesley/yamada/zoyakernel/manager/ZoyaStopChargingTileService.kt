@@ -65,10 +65,19 @@ class ZoyaStopChargingTileService : TileService() {
 
     override fun onClick() {
         super.onClick()
-        if (isLocked) {
-            unlockAndRun { showChargeStopDialog() }
-        } else {
-            showChargeStopDialog()
+        tileExecutor.execute {
+            val supported = ZoyaKernelIoctl.isChargeStopSupported()
+            mainHandler.post {
+                if (!supported) {
+                    updateUnsupportedTileUi()
+                    return@post
+                }
+                if (isLocked) {
+                    unlockAndRun { showChargeStopDialog() }
+                } else {
+                    showChargeStopDialog()
+                }
+            }
         }
     }
 
@@ -416,6 +425,14 @@ class ZoyaStopChargingTileService : TileService() {
         }
     }
 
+    private fun updateUnsupportedTileUi() {
+        val tile = qsTile ?: return
+        tile.label = "Stop Charging"
+        tile.subtitle = "Not supported"
+        tile.state = Tile.STATE_UNAVAILABLE
+        tile.updateTile()
+    }
+
     private fun updateTileUi(manual: Boolean, auto: Boolean, threshold: Int) {
         val tile = qsTile ?: return
         tile.label = "Stop Charging"
@@ -430,6 +447,11 @@ class ZoyaStopChargingTileService : TileService() {
 
     private fun refreshTileState() {
         tileExecutor.execute {
+            val supported = ZoyaKernelIoctl.isChargeStopSupported()
+            if (!supported) {
+                mainHandler.post { updateUnsupportedTileUi() }
+                return@execute
+            }
             val config = try {
                 ZoyaKernelIoctl.readStorage()
             } catch (_: Throwable) {

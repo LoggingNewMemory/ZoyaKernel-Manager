@@ -47,6 +47,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -61,6 +62,7 @@ fun ZoyaStopChargingScreen(onNavigateBack: () -> Unit = {}) {
     val context = LocalContext.current
 
     val initialConfig = ZoyaKernelIoctl.cachedConfig
+    var isSupported by remember { mutableStateOf<Boolean?>(null) }
     var chargeStopEnabled by remember { mutableStateOf(initialConfig.chargeStopEnabled) }
     var chargeAutoStopEnabled by remember { mutableStateOf(initialConfig.chargeAutoStopEnabled) }
     var chargeStopThreshold by remember { mutableIntStateOf(initialConfig.chargeStopThreshold.coerceIn(80, 95)) }
@@ -80,10 +82,12 @@ fun ZoyaStopChargingScreen(onNavigateBack: () -> Unit = {}) {
 
     LaunchedEffect(Unit) {
         withContext(Dispatchers.IO) {
+            val supported = ZoyaKernelIoctl.isChargeStopSupported()
             val config = ZoyaKernelIoctl.readStorage()
             withContext(Dispatchers.Main) {
-                chargeStopEnabled = config.chargeStopEnabled
-                chargeAutoStopEnabled = config.chargeAutoStopEnabled
+                isSupported = supported
+                chargeStopEnabled = if (supported) config.chargeStopEnabled else false
+                chargeAutoStopEnabled = if (supported) config.chargeAutoStopEnabled else false
                 chargeStopThreshold = config.chargeStopThreshold.coerceIn(80, 95)
             }
         }
@@ -221,6 +225,50 @@ fun ZoyaStopChargingScreen(onNavigateBack: () -> Unit = {}) {
 
         Spacer(modifier = Modifier.height(16.dp))
 
+        if (isSupported == false) {
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(12.dp),
+                colors = CardDefaults.cardColors(containerColor = CardDark)
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(24.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Warning,
+                        contentDescription = "Not Supported",
+                        tint = AccentRed,
+                        modifier = Modifier.size(36.dp)
+                    )
+
+                    Spacer(modifier = Modifier.height(12.dp))
+
+                    Text(
+                        text = "Not Supported on This Device",
+                        fontFamily = GoogleSansFlex,
+                        fontWeight = FontWeight.SemiBold,
+                        fontSize = 16.sp,
+                        color = TextPrimary,
+                        textAlign = TextAlign.Center
+                    )
+
+                    Spacer(modifier = Modifier.height(8.dp))
+
+                    Text(
+                        text = "Your device's charger driver is not compatible with ZoyaKernel Stop Charging. Nothing is modified so fast charging and Turbo Charging remain untouched.",
+                        fontFamily = GoogleSansFlex,
+                        fontWeight = FontWeight.Normal,
+                        fontSize = 13.sp,
+                        color = TextSecondary,
+                        textAlign = TextAlign.Center,
+                        lineHeight = 19.sp
+                    )
+                }
+            }
+        } else if (isSupported == true) {
         // Enable / Stop Charging Card
         Card(
             modifier = Modifier.fillMaxWidth(),
@@ -489,6 +537,7 @@ fun ZoyaStopChargingScreen(onNavigateBack: () -> Unit = {}) {
                     lineHeight = 18.sp
                 )
             }
+        }
         }
     }
 }
