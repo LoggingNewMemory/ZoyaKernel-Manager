@@ -418,6 +418,36 @@ fun ZoyaStopChargingScreen(onNavigateBack: () -> Unit = {}) {
                                 color = TextSecondary
                             )
                         }
+
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(top = 12.dp)
+                                .background(
+                                    color = ContainerDark,
+                                    shape = RoundedCornerShape(8.dp)
+                                )
+                                .padding(12.dp),
+                            verticalAlignment = Alignment.Top
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Info,
+                                contentDescription = "Info",
+                                tint = AccentSand,
+                                modifier = Modifier
+                                    .padding(top = 2.dp)
+                                    .size(16.dp)
+                            )
+                            Spacer(modifier = Modifier.width(10.dp))
+                            Text(
+                                text = "When Auto Stop Charging is active, charging stops once the battery reaches the selected threshold and resumes automatically after dropping 5% below it.",
+                                fontFamily = GoogleSansFlex,
+                                fontWeight = FontWeight.Normal,
+                                fontSize = 12.sp,
+                                color = TextSecondary,
+                                lineHeight = 17.sp
+                            )
+                        }
                     }
                 }
             }
@@ -464,40 +494,6 @@ fun ZoyaStopChargingScreen(onNavigateBack: () -> Unit = {}) {
 
             Spacer(modifier = Modifier.height(16.dp))
         }
-
-        // Info Card
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(12.dp),
-            colors = CardDefaults.cardColors(containerColor = ContainerDark)
-        ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(14.dp),
-                verticalAlignment = Alignment.Top
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Info,
-                    contentDescription = "Info",
-                    tint = AccentSand,
-                    modifier = Modifier
-                        .padding(top = 2.dp)
-                        .size(18.dp)
-                )
-                Spacer(modifier = Modifier.width(12.dp))
-                Text(
-                    text = "When Auto Stop Charging is active, charging stops once the battery reaches the selected threshold and resumes automatically after dropping 5% below it.",
-                    fontFamily = GoogleSansFlex,
-                    fontWeight = FontWeight.Normal,
-                    fontSize = 12.sp,
-                    color = TextSecondary,
-                    lineHeight = 18.sp
-                )
-            }
-        }
-
-        Spacer(modifier = Modifier.height(12.dp))
 
         // USB Port Warning Card
         Card(
